@@ -1,0 +1,941 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>IQA分析デモ — 北日本ホームズ株式会社 | COMAC</title>
+<style>
+/* ===== COMAC T&M =====
+   NAVY=#1A3A5C  CYAN=#00A8CC  GOLD=#F0A500
+   GREEN=#52B788 LGRAY=#F5F7FA INK=#1E2A3A
+==================== */
+*{margin:0;padding:0;box-sizing:border-box;}
+body{background:#FAFCFF;color:#1E2A3A;font-family:'Helvetica Neue',Arial,sans-serif;min-height:100vh;}
+
+/* ── サービスバナー ── */
+.service-banner{background:#1A3A5C;padding:10px 24px;display:flex;align-items:center;justify-content:space-between;gap:16px;}
+.service-banner .brand{font-size:.75rem;color:#A8C4E0;letter-spacing:.15em;}
+.service-banner .badge{background:#F0A500;color:#1A3A5C;font-size:.65rem;font-weight:700;padding:4px 12px;border-radius:20px;letter-spacing:.1em;white-space:nowrap;}
+
+/* ── プロローグ ── */
+.prologue{background:linear-gradient(160deg,#0d1f38 0%,#1A3A5C 60%,#0d2a1a 100%);padding:48px 24px 36px;text-align:center;}
+.prologue .chapter-label{font-size:.65rem;color:#F0A500;letter-spacing:.25em;margin-bottom:14px;}
+.prologue h1{font-size:1.7rem;font-weight:200;color:#fff;letter-spacing:.1em;line-height:1.6;margin-bottom:16px;}
+.prologue .sub{font-size:.85rem;color:#A8C4E0;line-height:2;max-width:680px;margin:0 auto 24px;}
+.prologue .stats{display:flex;gap:0;justify-content:center;max-width:600px;margin:0 auto;}
+.stat-item{flex:1;padding:0 16px;border-right:1px solid rgba(255,255,255,.1);text-align:center;}
+.stat-item:last-child{border:none;}
+.stat-num{font-size:2rem;font-weight:200;color:#F0A500;margin-bottom:4px;}
+.stat-label{font-size:.62rem;color:#6B8AA8;line-height:1.5;}
+
+/* ── 会社プロフィール ── */
+.company-profile{background:#fff;border-bottom:1px solid #DDE3EC;padding:16px 24px;}
+.cp-inner{max-width:960px;margin:0 auto;display:flex;align-items:center;gap:24px;flex-wrap:wrap;}
+.cp-logo{width:56px;height:56px;background:#1A3A5C;border-radius:8px;display:flex;align-items:center;justify-content:center;flex-shrink:0;}
+.cp-logo span{font-size:.55rem;color:#A8C4E0;text-align:center;line-height:1.4;}
+.cp-info{flex:1;}
+.cp-name{font-size:1rem;font-weight:600;color:#1A3A5C;}
+.cp-meta{font-size:.72rem;color:#6B7A90;margin-top:3px;}
+.cp-tags{display:flex;gap:6px;flex-wrap:wrap;margin-top:6px;}
+.cp-tag{font-size:.62rem;padding:2px 8px;border-radius:10px;background:#EEF3FB;color:#3A7BD5;}
+.cp-tag.r{background:#FDF0EE;color:#B02020;}
+.cp-note{font-size:.72rem;color:#6B7A90;background:#FFF8E7;border:1px solid #F0D080;border-radius:6px;padding:8px 12px;text-align:center;}
+
+/* ── アーク ── */
+.arc-wrap{background:#1A3A5C;padding:14px 24px 10px;border-top:1px solid rgba(255,255,255,.1);}
+.arc-inner{max-width:960px;margin:0 auto;display:flex;align-items:center;}
+.arc-step{cursor:pointer;display:flex;flex-direction:column;align-items:center;min-width:72px;padding:4px;}
+.arc-dot{width:26px;height:26px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:.6rem;font-weight:700;margin-bottom:3px;transition:.2s;}
+.arc-lbl{font-size:.55rem;text-align:center;line-height:1.3;}
+.arc-line{flex:1;height:1px;background:rgba(255,255,255,.15);margin-bottom:16px;}
+
+/* ── タブ ── */
+.tabs{display:flex;justify-content:center;gap:4px;padding:10px 16px 0;flex-wrap:wrap;background:#F5F7FA;border-bottom:2px solid #00A8CC;}
+.tab{padding:7px 13px;border-radius:4px 4px 0 0;cursor:pointer;font-size:.74rem;letter-spacing:.02em;background:#EEF3FB;color:#6B7A90;border:1px solid #DDE3EC;border-bottom:none;transition:.2s;user-select:none;white-space:nowrap;}
+.tab.on{background:#fff;color:#00A8CC;border-color:#00A8CC;font-weight:600;}
+.tab.final{background:#FFF8E7;color:#8A5A00;border-color:#F0A500;font-weight:700;}
+.tab.final.on{background:#FFF8E7;}
+
+.pane{display:none;}.pane.on{display:block;}
+.sec{max-width:960px;margin:0 auto;padding:24px 20px 40px;}
+.g2{display:grid;grid-template-columns:1fr 1fr;gap:16px;}
+.g3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:16px;}
+
+/* ── ch header ── */
+.ch{padding:36px 24px 28px;text-align:center;}
+.ch .lbl{font-size:.65rem;letter-spacing:.2em;margin-bottom:10px;}
+.ch h2{font-size:1.7rem;font-weight:200;color:#fff;letter-spacing:.08em;line-height:1.5;margin-bottom:12px;}
+.ch p{font-size:.82rem;line-height:1.9;max-width:580px;margin:0 auto;}
+.ch .next{margin-top:12px;font-size:.7rem;}
+
+/* ── cards ── */
+.card{background:#fff;border-radius:8px;padding:18px 20px;border:1px solid #DDE3EC;}
+.card h4{font-size:.7rem;color:#6B7A90;letter-spacing:.1em;margin-bottom:10px;border-left:3px solid #00A8CC;padding-left:8px;}
+.card p{font-size:.78rem;color:#3A4A5C;line-height:1.8;margin-top:8px;}
+.card ul{margin-top:10px;padding:0;list-style:none;}
+.card li{font-size:.78rem;color:#3A4A5C;padding:6px 0;border-bottom:1px solid #EEF3FB;line-height:1.5;}
+.card li:last-child{border:none;}
+.tag{font-size:.62rem;padding:2px 7px;border-radius:4px;margin-right:4px;display:inline-block;}
+.tb{background:#EEF3FB;color:#3A7BD5;}
+.tg{background:#EAF6EF;color:#2E8B57;}
+.tr{background:#FDF0EE;color:#B02020;}
+.ty{background:#FFF8E7;color:#8A5A00;}
+
+/* ── ibox ── */
+.ibox{background:#E6F7FB;border-left:4px solid #00A8CC;border-radius:0 8px 8px 0;padding:18px 22px;border:1px solid #DDE3EC;border-left-width:4px;}
+.ibox h4{font-size:.7rem;color:#1A3A5C;letter-spacing:.1em;margin-bottom:8px;font-weight:600;}
+.ibox p{font-size:.8rem;color:#2A3A4C;line-height:1.9;}
+.ibox strong{color:#1A3A5C;}
+
+/* ── bars ── */
+.grow{display:flex;align-items:center;gap:8px;margin-bottom:6px;}
+.gl{font-size:.7rem;color:#6B7A90;width:72px;flex-shrink:0;}
+.gbg{flex:1;height:7px;background:#EEF3FB;border-radius:3px;overflow:hidden;}
+.gfill{height:100%;border-radius:3px;}
+.gn{font-size:.7rem;color:#6B7A90;width:22px;text-align:right;}
+
+/* ── rank ── */
+.rcard{background:#fff;border-radius:8px;padding:18px;border:1px solid #DDE3EC;}
+.rcard h4{font-size:.7rem;color:#6B7A90;letter-spacing:.1em;margin-bottom:12px;border-left:3px solid #00A8CC;padding-left:8px;}
+.ri{display:flex;align-items:center;gap:10px;margin-bottom:10px;}
+.rn{font-size:.68rem;color:#aaa;width:18px;text-align:right;flex-shrink:0;}
+.rb{flex:1;}
+.rname{font-size:.82rem;color:#1E2A3A;}
+.rmeta{font-size:.68rem;color:#6B7A90;margin-top:2px;}
+.rbar{height:4px;border-radius:2px;background:#EEF3FB;margin-top:5px;}
+.rbarfill{height:100%;border-radius:2px;}
+.rscore{font-size:.82rem;font-weight:600;width:34px;text-align:right;flex-shrink:0;}
+
+/* ── dept ── */
+.dept-row{display:flex;gap:14px;flex-wrap:wrap;margin-bottom:16px;}
+.dept-box{flex:1;min-width:160px;background:#fff;border-radius:8px;padding:14px 16px;border:1px solid #DDE3EC;}
+.dept-box h5{font-size:.7rem;letter-spacing:.08em;margin-bottom:10px;font-weight:600;border-left:3px solid;padding-left:7px;}
+.dept-bar{display:flex;align-items:center;gap:8px;margin-bottom:5px;}
+.dept-label{font-size:.66rem;width:60px;flex-shrink:0;}
+.dept-bg{flex:1;height:6px;background:#EEF3FB;border-radius:3px;overflow:hidden;}
+.dept-fill{height:100%;border-radius:3px;}
+.dept-n{font-size:.64rem;color:#6B7A90;width:18px;text-align:right;}
+
+/* ── hub ── */
+.hub-item{display:flex;align-items:center;gap:10px;margin-bottom:8px;}
+.hub-name{font-size:.76rem;color:#1E2A3A;width:140px;flex-shrink:0;}
+.hub-bg{flex:1;height:7px;background:#EEF3FB;border-radius:3px;overflow:hidden;}
+.hub-fill{height:100%;border-radius:3px;}
+.hub-score{font-size:.7rem;width:36px;text-align:right;flex-shrink:0;color:#6B7A90;}
+
+/* ── tip ── */
+#tip{position:fixed;background:rgba(26,58,92,.96);border:1px solid #00A8CC;border-radius:6px;padding:10px 14px;font-size:.76rem;pointer-events:none;opacity:0;transition:opacity .12s;z-index:999;max-width:240px;line-height:1.7;color:#E6F7FB;}
+
+/* ── CTA ── */
+.cta-box{background:linear-gradient(135deg,#1A3A5C,#0d2240);border-radius:14px;padding:40px;text-align:center;margin-bottom:32px;}
+.cta-box h3{font-size:1.5rem;font-weight:200;color:#fff;margin-bottom:16px;line-height:1.6;}
+.cta-box p{font-size:.85rem;color:#A8C4E0;line-height:1.9;max-width:560px;margin:0 auto 24px;}
+.cta-btn{display:inline-block;background:#F0A500;color:#1A3A5C;font-size:.9rem;font-weight:700;padding:14px 40px;border-radius:6px;letter-spacing:.05em;cursor:pointer;border:none;}
+.cta-sub{font-size:.72rem;color:#6B8AA8;margin-top:10px;}
+
+/* ── quote ── */
+.quote-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-bottom:28px;}
+.qt{background:#F5F7FA;border-radius:10px;padding:20px 22px;position:relative;}
+.qt .qmark{font-size:2rem;color:#DDE3EC;position:absolute;top:10px;right:14px;line-height:1;}
+.qt p{font-size:.84rem;color:#1E2A3A;line-height:2;font-style:italic;}
+.qt .qsrc{font-size:.7rem;color:#6B7A90;margin-top:10px;padding-top:8px;border-top:1px solid #DDE3EC;}
+
+/* ── footer ── */
+.footer{text-align:center;padding:20px;font-size:.68rem;color:#6B7A90;border-top:1px solid #00A8CC;letter-spacing:.08em;}
+
+canvas{display:block;border-radius:8px;background:#F5F7FA;}
+
+/* ===== モバイル・レスポンシブ対応 ===== */
+@media (max-width: 640px) {
+  .service-banner{flex-direction:column;gap:6px;padding:8px 16px;text-align:center;}
+  .prologue{padding:32px 16px 28px;}
+  .prologue h1{font-size:1.2rem;}
+  .prologue .sub{font-size:.78rem;}
+  .prologue .stats{flex-wrap:wrap;}
+  .stat-item{flex:1 1 45%;border-right:none;border-bottom:1px solid rgba(255,255,255,.1);padding:8px 6px;}
+  .stat-item:last-child{border-bottom:none;}
+  .company-profile{padding:12px 14px;}
+  .cp-inner{flex-direction:column;gap:12px;}
+  .arc-wrap{overflow-x:auto;-webkit-overflow-scrolling:touch;}
+  .arc-inner{min-width:580px;}
+  .tabs{overflow-x:auto;flex-wrap:nowrap;justify-content:flex-start;-webkit-overflow-scrolling:touch;padding:8px 8px 0;}
+  .tab{white-space:nowrap;font-size:.68rem;padding:6px 9px;}
+  .sec{padding:18px 12px 32px;}
+  .ch{padding:24px 16px 20px;}
+  .ch h2{font-size:1.2rem;}
+  .g2,.g3,.quote-grid{grid-template-columns:1fr;}
+  canvas{max-width:100%;height:auto !important;width:100% !important;}
+  .step{grid-template-columns:1fr;border-radius:0;}
+  .step-label{border-radius:6px 6px 0 0;padding:8px 12px;}
+  .step-period{border-right:none;border-bottom:1px solid #DDE3EC;}
+  .step-who{border-left:none;border-top:1px solid #DDE3EC;}
+  .cta-box{padding:24px 16px;}
+  .cta-box h3{font-size:1.1rem;}
+  .btn-gold,.btn-outline{padding:11px 20px;font-size:.8rem;}
+  #tip{display:none;}
+}
+@media (min-width:641px) and (max-width:900px){
+  .g3{grid-template-columns:1fr 1fr;}
+  .arc-wrap{overflow-x:auto;-webkit-overflow-scrolling:touch;}
+  .arc-inner{min-width:580px;}
+}
+</style>
+</head>
+<body>
+
+<!-- サービスバナー -->
+<div class="service-banner">
+  <span class="brand">COMAC — インテグラル量子アセス（IQA）デモンストレーション資料</span>
+  <span class="badge">Confidential · 2026</span>
+</div>
+
+<!-- プロローグ -->
+<div class="prologue">
+  <div class="lbl" style="font-size:.65rem;color:#F0A500;letter-spacing:.25em;margin-bottom:14px;">CASE STUDY</div>
+  <h1>「あの人が辞めたら、うちは終わりだ」<br><span style="color:#F0A500;">その不安を、データで解決する。</span></h1>
+  <p class="sub">北日本ホームズ株式会社（住宅・リフォーム工事業）47名の<br>全員インタビューをAIが解析。一夜で、組織の「見えなかった構造」が地図になった。</p>
+  <div class="stats">
+    <div class="stat-item"><div class="stat-num">47</div><div class="stat-label">解析した<br>全社員数</div></div>
+    <div class="stat-item"><div class="stat-num">100<span style="font-size:1rem;">万字</span></div><div class="stat-label">読み込んだ<br>インタビュー量</div></div>
+    <div class="stat-item"><div class="stat-num">一夜</div><div class="stat-label">カガミが要した<br>時間</div></div>
+    <div class="stat-item"><div class="stat-num"><span style="text-decoration:line-through;font-size:1.2rem;color:#6B7A90;">3ヶ月</span></div><div class="stat-label">従来コンサル<br>なら</div></div>
+  </div>
+</div>
+
+<!-- 会社プロフィール -->
+<div class="company-profile">
+  <div class="cp-inner">
+    <div class="cp-logo"><span>北日本<br>ホームズ</span></div>
+    <div class="cp-info">
+      <div class="cp-name">北日本ホームズ株式会社</div>
+      <div class="cp-meta">設立1988年（創業38年）｜ 北海道札幌市｜ 従業員47名｜ 年商約8億円｜ 代表取締役 田中建二（67歳・創業者）</div>
+      <div class="cp-tags">
+        <span class="cp-tag">住宅・リフォーム</span>
+        <span class="cp-tag">地方中堅企業</span>
+        <span class="cp-tag">東京支店あり</span>
+        <span class="cp-tag r">事業継承・後継者問題</span>
+        <span class="cp-tag r">職人の高齢化</span>
+        <span class="cp-tag r">現場と営業の断絶</span>
+      </div>
+    </div>
+    <div class="cp-note">※本資料は実在の企業ではありません。<br>経営課題のシミュレーション事例です。</div>
+  </div>
+</div>
+
+<!-- ストーリーアーク -->
+<div class="arc-wrap">
+  <div class="arc-inner">
+    <div class="arc-step" id="arc0" onclick="show(0)">
+      <div class="arc-dot" id="ad0" style="background:#F0A500;color:#1A3A5C;">Ⅰ</div>
+      <div class="arc-lbl" style="color:#F0A500;">全員<br>地図化</div>
+    </div>
+    <div class="arc-line"></div>
+    <div class="arc-step" id="arc1" onclick="show(1)">
+      <div class="arc-dot" id="ad1" style="background:rgba(255,255,255,.15);color:#A8C4E0;">Ⅱ</div>
+      <div class="arc-lbl" style="color:#6B8AA8;">響く人<br>響かない人</div>
+    </div>
+    <div class="arc-line"></div>
+    <div class="arc-step" id="arc2" onclick="show(2)">
+      <div class="arc-dot" id="ad2" style="background:rgba(255,255,255,.15);color:#A8C4E0;">Ⅲ</div>
+      <div class="arc-lbl" style="color:#6B8AA8;">見えない<br>壁</div>
+    </div>
+    <div class="arc-line"></div>
+    <div class="arc-step" id="arc3" onclick="show(3)">
+      <div class="arc-dot" id="ad3" style="background:rgba(139,32,32,.6);color:#FFAAAA;">Ⅳ</div>
+      <div class="arc-lbl" style="color:#c08080;">後継者<br>問題の正体</div>
+    </div>
+    <div class="arc-line"></div>
+    <div class="arc-step" id="arc4" onclick="show(4)">
+      <div class="arc-dot" id="ad4" style="background:rgba(0,168,204,.3);color:#00A8CC;">Ⅴ</div>
+      <div class="arc-lbl" style="color:#6B8AA8;">変革の<br>火種</div>
+    </div>
+    <div class="arc-line"></div>
+    <div class="arc-step" id="arc5" onclick="show(5)">
+      <div class="arc-dot" id="ad5" style="background:rgba(255,255,255,.15);color:#A8C4E0;">Ⅵ</div>
+      <div class="arc-lbl" style="color:#6B8AA8;">職人知恵<br>をAIへ</div>
+    </div>
+    <div class="arc-line"></div>
+    <div class="arc-step" id="arc6" onclick="show(6)">
+      <div class="arc-dot" id="ad6" style="background:rgba(255,255,255,.15);color:#A8C4E0;">Ⅶ</div>
+      <div class="arc-lbl" style="color:#6B8AA8;">2031年<br>の姿</div>
+    </div>
+    <div class="arc-line"></div>
+    <div class="arc-step" id="arc7" onclick="show(7)">
+      <div class="arc-dot" id="ad7" style="background:rgba(240,165,0,.3);color:#F0A500;">Ⅷ</div>
+      <div class="arc-lbl" style="color:#c0a050;">今日<br>から動く</div>
+    </div>
+    <div class="arc-line"></div>
+    <div class="arc-step" id="arc8" onclick="show(8)">
+      <div class="arc-dot" id="ad8" style="background:#F0A500;color:#1A3A5C;">Ⅸ</div>
+      <div class="arc-lbl" style="color:#F0A500;">あなたの<br>会社でも</div>
+    </div>
+  </div>
+</div>
+
+<!-- タブ -->
+<div class="tabs">
+  <div class="tab on" id="t0" onclick="show(0)">Ⅰ 47名の星座</div>
+  <div class="tab" id="t1" onclick="show(1)">Ⅱ 社長と響く人</div>
+  <div class="tab" id="t2" onclick="show(2)">Ⅲ 現場と営業の断絶</div>
+  <div class="tab" id="t3" onclick="show(3)">Ⅳ 後継者問題の正体</div>
+  <div class="tab" id="t4" onclick="show(4)">Ⅴ 変革の火種</div>
+  <div class="tab" id="t5" onclick="show(5)">Ⅵ 職人の知恵をAIへ</div>
+  <div class="tab" id="t6" onclick="show(6)">Ⅶ 2031年の姿</div>
+  <div class="tab" id="t7" onclick="show(7)">Ⅷ 実行地図</div>
+  <div class="tab final" id="t8" onclick="show(8)">Ⅸ あなたの会社でも</div>
+</div>
+
+<div id="tip"></div>
+
+<!-- ===== PANE 0 ===== -->
+<div class="pane on" id="p0">
+  <div class="ch" style="background:linear-gradient(135deg,#1A3A5C,#0d2240);">
+    <div class="lbl" style="color:#00A8CC;">Chapter Ⅰ　OPENING</div>
+    <h2>今日、はじめて<br>北日本ホームズが地図になった。</h2>
+    <p style="color:#A8C4E0;">47名の語りをAIが読み解き、一人ひとりの思考・価値観・行動パターンを数値化した。<br>この図は、この会社の「見えなかった構造」だ。</p>
+    <div class="next" style="color:#6B8AA8;">点をホバーすると名前・役職・社長との共鳴度が表示される → <span style="color:#00A8CC;">次は「Ⅱ 社長と響く人」</span></div>
+  </div>
+  <div style="display:flex;justify-content:center;gap:32px;flex-wrap:wrap;padding:24px 20px 16px;">
+    <div><canvas id="cv" width="500" height="500"></canvas></div>
+    <div style="width:185px;padding-top:20px;">
+      <div style="font-size:.7rem;color:#6B7A90;letter-spacing:.1em;margin-bottom:10px;border-left:3px solid #00A8CC;padding-left:8px;">IQA 方向タイプ</div>
+      <div style="display:flex;align-items:center;gap:8px;margin-bottom:6px;font-size:.74rem;color:#3A4A5C;"><div style="width:10px;height:10px;border-radius:50%;background:#70c0e0;flex-shrink:0;"></div>探索型</div>
+      <div style="display:flex;align-items:center;gap:8px;margin-bottom:6px;font-size:.74rem;color:#3A4A5C;"><div style="width:10px;height:10px;border-radius:50%;background:#70c070;flex-shrink:0;"></div>革新型</div>
+      <div style="display:flex;align-items:center;gap:8px;margin-bottom:6px;font-size:.74rem;color:#3A4A5C;"><div style="width:10px;height:10px;border-radius:50%;background:#e0c050;flex-shrink:0;"></div>成長型</div>
+      <div style="display:flex;align-items:center;gap:8px;margin-bottom:6px;font-size:.74rem;color:#3A4A5C;"><div style="width:10px;height:10px;border-radius:50%;background:#e08050;flex-shrink:0;"></div>均衡型</div>
+      <div style="display:flex;align-items:center;gap:8px;margin-bottom:6px;font-size:.74rem;color:#3A4A5C;"><div style="width:10px;height:10px;border-radius:50%;background:#b06080;flex-shrink:0;"></div>安定型</div>
+      <div style="display:flex;align-items:center;gap:8px;margin-bottom:6px;font-size:.74rem;color:#3A4A5C;"><div style="width:10px;height:10px;border-radius:50%;background:#9050c0;flex-shrink:0;"></div>効率型</div>
+      <div style="display:flex;align-items:center;gap:8px;margin-bottom:6px;font-size:.74rem;color:#3A4A5C;"><div style="width:10px;height:10px;border-radius:50%;background:#5070f0;flex-shrink:0;"></div>構造型</div>
+      <div style="display:flex;align-items:center;gap:8px;margin-bottom:14px;font-size:.74rem;color:#3A4A5C;"><div style="width:10px;height:10px;border-radius:50%;background:#70b0a0;flex-shrink:0;"></div>継承型</div>
+      <div style="border-top:1px solid #DDE3EC;padding-top:12px;">
+        <div style="font-size:.7rem;color:#6B7A90;letter-spacing:.1em;margin-bottom:8px;border-left:3px solid #00A8CC;padding-left:8px;">マーカー</div>
+        <div style="display:flex;align-items:center;gap:8px;margin-bottom:6px;font-size:.72rem;color:#3A4A5C;"><div style="width:10px;height:10px;border-radius:50%;background:#1A3A5C;border:2px solid #F0A500;flex-shrink:0;"></div>田中社長</div>
+        <div style="display:flex;align-items:center;gap:8px;margin-bottom:6px;font-size:.72rem;color:#3A4A5C;"><div style="width:10px;height:10px;border-radius:50%;background:#B02020;border:2px solid #B02020;flex-shrink:0;"></div>共鳴度Top</div>
+        <div style="font-size:.68rem;color:#6B7A90;margin-top:8px;">点をホバーで詳細表示</div>
+        <div style="font-size:.68rem;color:#6B7A90;">大きさ = IQA強度</div>
+      </div>
+    </div>
+  </div>
+  <!-- IQA説明 -->
+  <div style="max-width:940px;margin:0 auto 32px;padding:0 20px;">
+    <div style="background:#F5F7FA;border:1px solid #DDE3EC;border-radius:10px;padding:20px 24px;">
+      <div style="font-size:.68rem;color:#1A3A5C;letter-spacing:.15em;margin-bottom:14px;">IQA（インテグラル量子アセス）とは</div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:20px;">
+        <div>
+          <div style="font-size:.74rem;color:#3A7BD5;font-weight:600;margin-bottom:6px;">● 何を測るのか</div>
+          <p style="font-size:.74rem;color:#3A4A5C;line-height:1.8;">1on1インタビューの<strong style="color:#1A3A5C">語り</strong>から、その人の思考・行動・価値観を数値化。テストではなく、<strong style="color:#1A3A5C">自然な対話</strong>の言葉のパターンを解析。4象限（内面・行動・関係・仕組み）×8方向で計測。</p>
+        </div>
+        <div>
+          <div style="font-size:.74rem;color:#3A7BD5;font-weight:600;margin-bottom:6px;">● 星座図の読み方</div>
+          <p style="font-size:.74rem;color:#3A4A5C;line-height:1.8;"><strong style="color:#1A3A5C">角度</strong>＝思考の方向性。<strong style="color:#1A3A5C">中心からの距離</strong>＝傾きの強さ。<strong style="color:#1A3A5C">点の大きさ</strong>＝IQA強度。近い人同士は思考が近く連携しやすい。離れた人同士は摩擦が起きやすいが、補完関係にもなれる。</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ===== PANE 1: 共鳴度 ===== -->
+<div class="pane" id="p1">
+  <div class="ch" style="background:linear-gradient(135deg,#1A3A5C,#163060);">
+    <div class="lbl" style="color:#00A8CC;">Chapter Ⅱ　RESONANCE</div>
+    <h2>社長と「同じ方向」を<br>向いている人が、いる。</h2>
+    <p style="color:#A8C4E0;">共鳴度は「思考構造がどれだけ近いか」を0〜1で示す。高いほど、社長の意図が自然に伝わる人材だ。<br>そして意外な事実が、ここに隠れていた。</p>
+    <div class="next" style="color:#6B8AA8;">「響く人」が分かったら → <span style="color:#A8C4E0;">次は「Ⅲ 現場と営業の断絶」で、なぜその人たちが孤立しているかを見る</span></div>
+  </div>
+  <div style="max-width:860px;margin:0 auto;padding:20px 20px 0;display:grid;grid-template-columns:1fr 1fr;gap:20px;">
+    <div class="rcard"><h4>社長との共鳴度 TOP 10</h4><div id="rt"></div></div>
+    <div class="rcard"><h4>共鳴度 低位層 — 丁寧なアプローチが必要</h4><div id="rb"></div></div>
+  </div>
+  <div class="sec">
+    <div class="ibox">
+      <h4>最大の発見</h4>
+      <p>社長（67歳・構造型）との共鳴度トップは、<strong>木村正義さん（63歳・ベテラン大工・継承型）</strong>。<br>
+      これが意味することは深刻だ——社長の「思考の軸」を最も理解しているのが、あと数年で引退するベテランということ。<br><br>
+      一方、後継者候補の<strong>田中翔太副社長（32歳・息子）</strong>の共鳴度は低い。<br>
+      「親子なのに、なぜ」と思うかもしれない。しかしIQAは明確に答える——<strong>思考の方向性は、血縁では伝わらない。</strong><br><br>
+      <strong>山田健太さん（30歳・営業）</strong>の共鳴度が意外に高い点も注目。社長が気づいていない「隠れた後継者候補」かもしれない。</p>
+    </div>
+  </div>
+</div>
+
+<!-- ===== PANE 2: 部署間 ===== -->
+<div class="pane" id="p2">
+  <div class="ch" style="background:linear-gradient(135deg,#3A4A5C,#232f3e);">
+    <div class="lbl" style="color:#A8C4E0;">Chapter Ⅲ　INVISIBLE WALLS</div>
+    <h2>「現場と営業は<br>別の星の住人だ」</h2>
+    <p style="color:#A8C4E0;">「なぜ現場は営業の言うことを聞かないのか」「なぜ営業は現場の苦労を分かってくれないのか」<br>この断絶は性格の問題ではない。IQAが初めて数値で説明する。</p>
+    <div class="next" style="color:#888;">断絶が分かったら → <span style="color:#A8C4E0;">次は「Ⅳ 後継者問題の正体」で、その断絶がなぜ起きるかを見る</span></div>
+  </div>
+  <div class="sec">
+    <div class="dept-row" id="deptrow2"></div>
+    <div class="card" style="margin-bottom:16px;">
+      <h4>部署間 IQA距離マトリクス（小さいほど思考が近い・連携しやすい）</h4>
+      <div id="matrix2" style="margin-top:14px;overflow-x:auto;"></div>
+    </div>
+    <div class="card" style="margin-bottom:16px;">
+      <h4>部署間の橋渡し人材（全部署と「ある程度」通じる人）</h4>
+      <div id="bridge2" style="margin-top:10px;display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:8px;"></div>
+    </div>
+    <div class="ibox">
+      <h4>数字が暴いた断絶の正体</h4>
+      <p>工務部（継承型・安定型が多数）と営業部（革新型・探索型が多数）のIQA距離は全部署中<strong>最大</strong>。<br>
+      工務部は「今あるものを守る」思考、営業部は「新しいものを取ってくる」思考——方向性が真逆なのだから、言葉が噛み合わないのは当然だ。<br><br>
+      <strong>橋渡し候補：長谷川健さん（東京支店長・均衡型）</strong>——全部署の重心から均等な距離にいる。このような「通訳者」を意図的にプロジェクトに置くことで、断絶コストが激減する。</p>
+    </div>
+  </div>
+</div>
+
+<!-- ===== PANE 3: 後継者問題 ===== -->
+<div class="pane" id="p3">
+  <div class="ch" style="background:linear-gradient(135deg,#8A2020,#5a1010);">
+    <div class="lbl" style="color:#FFAAAA;">Chapter Ⅳ　CRISIS</div>
+    <h2>社長、それは<br>「後継者問題」ではありません。<br><span style="font-size:1.3rem;">「思考構造の継承問題」です。</span></h2>
+    <p style="color:#FFCCCC;">息子に経営を任せようとしているが、IQAは明確に示している——田中翔太副社長の思考構造は社長と大きく違う。これは親子の仲が悪いのではない。思考の方向が異なるのだ。</p>
+    <div class="next" style="color:#c08080;">危機を理解したら → <span style="color:#FFAAAA;">次は「Ⅴ 変革の火種」で、誰が突破口になれるかを見る</span></div>
+  </div>
+  <div class="sec">
+    <div class="g2" style="margin-bottom:20px;">
+      <div class="card">
+        <h4>社長IQAとの距離（小さいほど近い）</h4>
+        <p style="font-size:.72rem;color:#555;margin-bottom:12px;">田中建二社長（構造型・r=0.85）からのIQAベクトル距離</p>
+        <div id="hub3a"></div>
+      </div>
+      <div class="card" style="border-top:3px solid #B02020;">
+        <h4 style="color:#B02020;">⚠ 最重要リスク：知恵の消滅タイムライン</h4>
+        <div style="margin-top:8px;">
+          <div style="background:#FDF0EE;border-radius:6px;padding:12px 14px;margin-bottom:10px;">
+            <div style="font-size:.74rem;color:#B02020;font-weight:600;margin-bottom:4px;">木村正義さん（63歳）が引退すると…</div>
+            <p style="font-size:.74rem;color:#3A4A5C;line-height:1.7;">社長と最も共鳴する思考構造が消える。38年分の「判断の軸」「職人の勘」「お客様への向き合い方」が、書類にも残らないまま失われる。</p>
+          </div>
+          <div style="background:#FDF0EE;border-radius:6px;padding:12px 14px;margin-bottom:10px;">
+            <div style="font-size:.74rem;color:#B02020;font-weight:600;margin-bottom:4px;">小山内常務（65歳）が引退すると…</div>
+            <p style="font-size:.74rem;color:#3A4A5C;line-height:1.7;">経営を「読む」力が組織から消える。社長の意思決定を裏で支えていた「番頭の知恵」が、後継者に一切伝わらない。</p>
+          </div>
+          <div style="background:#E6F7FB;border-radius:6px;padding:12px 14px;">
+            <div style="font-size:.74rem;color:#007A9A;font-weight:600;margin-bottom:4px;">IQAによる解決策</div>
+            <p style="font-size:.74rem;color:#3A4A5C;line-height:1.7;">退職前に1on1インタビューを実施しIQA化。「その人ならどう判断するか」をAIに実装する。<strong>人を引き継ぐのではなく、思考を引き継ぐ。</strong></p>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="ibox">
+      <h4>後継者問題の真実</h4>
+      <p>田中翔太副社長（32歳・成長型r=0.65）は能力が低いのではない。<strong>思考の方向が違うだけだ。</strong><br>
+      成長型の思考は「スピード・目標・行動」を優先する。一方、社長の構造型は「仕組み・役割・設計」を優先する。この差を理解せずに「後を任せる」と、組織が混乱する。<br><br>
+      <strong>IQAが示す解決策：</strong>翔太副社長のIQAで「何を社長から学ぶべきか」を特定し、意図的な伝承プログラムを設計する。「思考の差」を認識することが、継承成功の第一歩。</p>
+    </div>
+  </div>
+</div>
+
+<!-- ===== PANE 4: 変革の火種 ===== -->
+<div class="pane" id="p4">
+  <div class="ch" style="background:linear-gradient(135deg,#00A8CC,#007799);">
+    <div class="lbl" style="color:#E6F7FB;">Chapter Ⅴ　IGNITION</div>
+    <h2>変革の火種は、<br>30歳の営業マンだった。</h2>
+    <p style="color:#E6F7FB;">「現場も営業も変わらない」と諦めていないか。IQAは「今すぐ動ける人」を名指しする。全員を変えようとすれば失敗する。まず火種に灯す——それが最速だ。</p>
+    <div class="next" style="color:#A8D4E0;">火種が分かったら → <span style="color:#E6F7FB;">次は「Ⅵ 職人の知恵をAIへ」で、その人たちに何を渡すかを見る</span></div>
+  </div>
+  <div class="sec">
+    <div class="g3" style="margin-bottom:20px;" id="ignition"></div>
+    <div class="ibox">
+      <h4>なぜ山田健太さん（30歳）が最も重要なのか</h4>
+      <p>山田さんは探索型（r=0.72）——「仮説を立て、試し、気づく」思考が強い。社長との共鳴度も営業部で最高。<br>
+      つまり「社長の意図を理解しながら、新しいことに向かって動ける」という稀有な人材だ。<br><br>
+      AIツール（録音→提案書自動生成）を山田さんに先行して渡す。成功体験が生まれたら、それを見た同僚が自然に動き始める。<strong>変革は命令ではなく、伝染で起きる。</strong></p>
+    </div>
+  </div>
+</div>
+
+<!-- ===== PANE 5: AI職人継承 ===== -->
+<div class="pane" id="p5">
+  <div class="ch" style="background:linear-gradient(135deg,#1A3A5C,#2a4a7c);">
+    <div class="lbl" style="color:#A8C4E0;">Chapter Ⅵ　KNOWLEDGE TRANSFER</div>
+    <h2>木村さんの「38年の勘」を、<br>AIに引き継ぐ。</h2>
+    <p style="color:#A8C4E0;">職人の技術は「見て盗む」しかなかった。しかしIQAは、職人の「思考構造」を数値化することで、その人がいなくても「あの人ならどう考えるか」を組織が参照できる仕組みを作る。</p>
+    <div class="next" style="color:#8AAABF;">可能性が見えたら → <span style="color:#A8C4E0;">次は「Ⅶ 2031年の姿」で、その先にある未来を見る</span></div>
+  </div>
+  <div class="sec">
+    <div class="g2" style="margin-bottom:20px;">
+      <div class="card">
+        <h4>AI活用準備度 — 3層分類</h4>
+        <div style="margin-top:12px;">
+          <div style="background:#101820;border-radius:8px;padding:14px;border-top:3px solid #70c0e0;margin-bottom:10px;">
+            <div style="font-size:.72rem;color:#70c0e0;font-weight:600;margin-bottom:6px;">今すぐAIを武器にできる（探索・革新・効率型）</div>
+            <div style="font-size:.74rem;color:#A8C4E0;">山田健太 / 鈴木和也 / 古川晃 / 野村美咲 — 4名</div>
+          </div>
+          <div style="background:#1e1c10;border-radius:8px;padding:14px;border-top:3px solid #e0c050;margin-bottom:10px;">
+            <div style="font-size:.72rem;color:#e0c050;font-weight:600;margin-bottom:6px;">3〜6ヶ月で活用可能（成長・均衡・構造型）</div>
+            <div style="font-size:.74rem;color:#A8C4E0;">田中翔太 / 前田結衣 / 長谷川健 / 相澤信男 他 — 15名</div>
+          </div>
+          <div style="background:#101814;border-radius:8px;padding:14px;border-top:3px solid #70b0a0;">
+            <div style="font-size:.72rem;color:#70b0a0;font-weight:600;margin-bottom:6px;">まず語りを聴く・見守る（安定・継承型）</div>
+            <div style="font-size:.74rem;color:#A8C4E0;">木村正義 / 佐々木豊 / 高田誠 他ベテラン層 — 28名</div>
+          </div>
+        </div>
+      </div>
+      <div class="card">
+        <h4>「職人の知恵」を継承する3ステップ</h4>
+        <div style="margin-top:10px;">
+          <div style="background:#F5F7FA;border-radius:6px;padding:12px 14px;margin-bottom:8px;border-left:3px solid #1A3A5C;">
+            <div style="font-size:.74rem;color:#1A3A5C;font-weight:600;margin-bottom:4px;">STEP 1【記録】引退前に語りを収集</div>
+            <p style="font-size:.72rem;color:#3A4A5C;line-height:1.7;">木村さん・佐々木部長・小山内常務に30〜60分の1on1インタビューを実施。IQAで思考構造を数値化。</p>
+          </div>
+          <div style="background:#F5F7FA;border-radius:6px;padding:12px 14px;margin-bottom:8px;border-left:3px solid #00A8CC;">
+            <div style="font-size:.74rem;color:#007A9A;font-weight:600;margin-bottom:4px;">STEP 2【実装】AIペルソナとして組織に実装</div>
+            <p style="font-size:.72rem;color:#3A4A5C;line-height:1.7;">IQAデータ＋語り録音をClaude Codeなどに実装。「木村さんならこの現場でどう判断するか」を若手が参照できる。</p>
+          </div>
+          <div style="background:#F5F7FA;border-radius:6px;padding:12px 14px;border-left:3px solid #52B788;">
+            <div style="font-size:.74rem;color:#2E7A50;font-weight:600;margin-bottom:4px;">STEP 3【継承】退職後も参照し続ける</div>
+            <p style="font-size:.72rem;color:#3A4A5C;line-height:1.7;">在籍中も退職後も「あの人ならどう言うか」を組織が問い続けられる。知恵は消えない。</p>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="ibox">
+      <h4>IQAが実現する「思考の継承」</h4>
+      <p>人を引き継ぐのではなく、<strong>思考を引き継ぐ</strong>。これがCOMACの「知の継承インフラ」の核心だ。<br>
+      木村さん（63歳）が明日引退しても、その人の「判断の軸」「職人の勘」「お客様への向き合い方」が組織に残る。<br>
+      これはSFではない。IQA×Claude Codeで今日から始められる仕組みだ。</p>
+    </div>
+  </div>
+</div>
+
+<!-- ===== PANE 6: 2031年 ===== -->
+<div class="pane" id="p6">
+  <div class="ch" style="background:linear-gradient(135deg,#2E7A50,#1a5236);">
+    <div class="lbl" style="color:#A8E0C4;">Chapter Ⅶ　FUTURE</div>
+    <h2>2031年の北日本ホームズ——<br>「職人の会社」から<br>「知恵の会社」へ。</h2>
+    <p style="color:#A8E0C4;">IQAで組織の構造を変えると、5年後に何が起きるか。これは「夢物語」ではない。今の組織の延長線上にある、具体的な未来だ。</p>
+    <div class="next" style="color:#70A880;">未来が見えたら → <span style="color:#A8E0C4;">次は「Ⅷ 実行地図」で、明日から何をするかを決める</span></div>
+  </div>
+  <div class="sec">
+    <div style="background:#1A3A5C;border-radius:12px;padding:32px 36px;margin-bottom:20px;">
+      <div style="text-align:center;margin-bottom:24px;">
+        <div style="font-size:.68rem;color:#F0A500;letter-spacing:.2em;margin-bottom:8px;">IQAが描く、5年後の姿</div>
+        <div style="font-size:1.2rem;color:#fff;font-weight:200;">「職人に頼りすぎる会社」から脱却し、<span style="color:#F0A500;">北海道で最も「信頼される住宅会社」になっている。</span></div>
+      </div>
+      <div class="g3">
+        <div style="background:rgba(255,255,255,.05);border-radius:8px;padding:16px;">
+          <div style="font-size:.7rem;color:#00A8CC;margin-bottom:8px;padding-bottom:6px;border-bottom:1px solid rgba(255,255,255,.1);">事業継承</div>
+          <p style="font-size:.74rem;color:#D0E4F4;line-height:1.9;">田中建二社長の思考がAIで実装され、<strong style="color:#fff">田中翔太副社長が「思考の地図」を参照</strong>しながら意思決定している。「親父ならどうするか」をAIに聞ける。</p>
+        </div>
+        <div style="background:rgba(255,255,255,.05);border-radius:8px;padding:16px;">
+          <div style="font-size:.7rem;color:#52B788;margin-bottom:8px;padding-bottom:6px;border-bottom:1px solid rgba(255,255,255,.1);">職人・現場</div>
+          <p style="font-size:.74rem;color:#D0E4F4;line-height:1.9;"><strong style="color:#fff">木村さんのIQAが若手大工のメンター</strong>として機能している。「木村さんならこの現場でどう判断するか」を若手が即座に参照できる。</p>
+        </div>
+        <div style="background:rgba(255,255,255,.05);border-radius:8px;padding:16px;">
+          <div style="font-size:.7rem;color:#F0A500;margin-bottom:8px;padding-bottom:6px;border-bottom:1px solid rgba(255,255,255,.1);">営業・新規事業</div>
+          <p style="font-size:.74rem;color:#D0E4F4;line-height:1.9;"><strong style="color:#fff">山田健太さんが「提案型営業」の旗手</strong>として業界で名前を知られている。録音→AI提案書化が標準となり、受注率が1.5倍に。</p>
+        </div>
+      </div>
+      <div style="margin-top:20px;padding-top:16px;border-top:1px solid rgba(255,255,255,.1);text-align:center;">
+        <p style="font-size:.86rem;color:#E6F7FB;line-height:2;">「あの職人が辞めたら終わり」——その不安が、永遠に消える。</p>
+      </div>
+    </div>
+    <div class="g2">
+      <div class="card">
+        <h4>M&A・事業継承でのIQA活用</h4>
+        <ul>
+          <li><span class="tag tb">測定</span><strong>買収候補企業の全社員IQA</strong>で文化的シナジーを事前数値化</li>
+          <li><span class="tag tb">測定</span><strong>社長の思考構造</strong>と後継者の差分を可視化・伝承設計</li>
+          <li><span class="tag tb">測定</span>統合後の<strong>部門間摩擦リスク</strong>を事前予測</li>
+          <li><span class="tag tb">測定</span><strong>引退する職人・番頭</strong>の知恵をAIに実装</li>
+        </ul>
+      </div>
+      <div class="card">
+        <h4>組織として得られる変化</h4>
+        <ul>
+          <li><span class="tag tg">変化</span>社長が全案件を判断する必要がなくなる</li>
+          <li><span class="tag tg">変化</span>新人でも「ベテランの判断基準」を参照できる</li>
+          <li><span class="tag tg">変化</span>現場と営業の断絶が「橋渡し設計」で解消される</li>
+          <li><span class="tag tg">変化</span>採用時に「思考の相性」を数値で確認できる</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ===== PANE 7: ロードマップ ===== -->
+<div class="pane" id="p7">
+  <div class="ch" style="background:linear-gradient(135deg,#F0A500,#c07800);">
+    <div class="lbl" style="color:#FFF8E7;">Chapter Ⅷ　ACTION</div>
+    <h2>「知っている」から<br>「動いている」へ。</h2>
+    <p style="color:#FFF8E7;">分析を眺めるだけでは何も変わらない。IQAは「誰が・何を・いつまでに」を明確にする実行ツールだ。</p>
+    <div class="next" style="color:#c0a050;">地図が見えたら → <span style="color:#FFF8E7;">最後は「Ⅸ あなたの会社でも」。大切な話があります。</span></div>
+  </div>
+  <div class="sec">
+    <div style="display:flex;flex-direction:column;gap:10px;margin-bottom:20px;">
+      <div style="display:grid;grid-template-columns:100px 80px 1fr 100px;gap:0;border-radius:8px;overflow:hidden;border:1px solid #DDE3EC;">
+        <div style="background:#1A3A5C;color:#fff;padding:12px 14px;font-size:.76rem;font-weight:600;display:flex;align-items:center;">Phase 1</div>
+        <div style="background:#EEF3FB;padding:10px 12px;font-size:.72rem;color:#1A3A5C;font-weight:600;display:flex;align-items:center;border-right:1px solid #DDE3EC;">1〜2ヶ月</div>
+        <div style="background:#F5F7FA;padding:10px 14px;font-size:.72rem;color:#2A3A4C;line-height:1.7;">全社員への1on1インタビュー実施 ／ IQAベクトル算出 ／ 社長・役員・後継者候補のIQAマップ作成 ／ 部署間距離マトリクスの可視化</div>
+        <div style="background:#EEF3FB;padding:10px 12px;font-size:.7rem;color:#1A3A5C;display:flex;align-items:center;border-left:1px solid #DDE3EC;">COMAC主導</div>
+      </div>
+      <div style="display:grid;grid-template-columns:100px 80px 1fr 100px;gap:0;border-radius:8px;overflow:hidden;border:1px solid #DDE3EC;">
+        <div style="background:#00A8CC;color:#fff;padding:12px 14px;font-size:.76rem;font-weight:600;display:flex;align-items:center;">Phase 2</div>
+        <div style="background:#E6F7FB;padding:10px 12px;font-size:.72rem;color:#007A9A;font-weight:600;display:flex;align-items:center;border-right:1px solid #DDE3EC;">3〜4ヶ月</div>
+        <div style="background:#F5F7FA;padding:10px 14px;font-size:.72rem;color:#2A3A4C;line-height:1.7;">AI活用先行層（今すぐ層）への営業支援AI試験運用 ／ 引退予定ベテランのIQA化・AIペルソナ実装 ／ 後継者育成プログラム設計（IQAの差分を埋める）</div>
+        <div style="background:#E6F7FB;padding:10px 12px;font-size:.7rem;color:#007A9A;display:flex;align-items:center;border-left:1px solid #DDE3EC;">共同実施</div>
+      </div>
+      <div style="display:grid;grid-template-columns:100px 80px 1fr 100px;gap:0;border-radius:8px;overflow:hidden;border:1px solid #DDE3EC;">
+        <div style="background:#F0A500;color:#fff;padding:12px 14px;font-size:.76rem;font-weight:600;display:flex;align-items:center;">Phase 3</div>
+        <div style="background:#FFF8E7;padding:10px 12px;font-size:.72rem;color:#8A5A00;font-weight:600;display:flex;align-items:center;border-right:1px solid #DDE3EC;">6ヶ月〜</div>
+        <div style="background:#F5F7FA;padding:10px 14px;font-size:.72rem;color:#2A3A4C;line-height:1.7;">「知の継承インフラ」として全社定着 ／ M&A・採用判断にIQAを活用 ／ プレスリリースで「IQAを使いこなす住宅会社」として対外発信 ／ 業界内での競合優位を確立</div>
+        <div style="background:#FFF8E7;padding:10px 12px;font-size:.7rem;color:#8A5A00;display:flex;align-items:center;border-left:1px solid #DDE3EC;">自走</div>
+      </div>
+    </div>
+    <div class="ibox">
+      <h4>なぜ今なのか</h4>
+      <p>木村正義さん（63歳）があと何年現役でいられるか。小山内常務（65歳）の知恵が失われるまで、あと何年か。<br>
+      IQAは「やれる時にやる」ものではない。<strong>「やらなければ手遅れになる」ものだ。</strong><br>
+      1on1インタビューは1人30〜60分。それだけで、38年の経験が組織の知恵として残り続ける。</p>
+    </div>
+  </div>
+</div>
+
+<!-- ===== PANE 8: CTA ===== -->
+<div class="pane" id="p8">
+  <!-- 旅の振り返り -->
+  <div style="background:linear-gradient(160deg,#0d1f38,#1A3A5C,#0d2a1a);padding:52px 24px 40px;text-align:center;">
+    <div style="font-size:.65rem;color:#F0A500;letter-spacing:.25em;margin-bottom:14px;">Chapter Ⅸ　YOUR COMPANY</div>
+    <h2 style="font-size:2rem;font-weight:200;color:#fff;letter-spacing:.08em;line-height:1.5;margin-bottom:18px;">北日本ホームズは、架空の会社です。<br><span style="color:#F0A500;">でも、この課題はあなたの会社では？</span></h2>
+    <p style="font-size:.88rem;color:#A8C4E0;line-height:2;max-width:640px;margin:0 auto 28px;">「あの人が辞めたら終わり」「後継者候補がいない」「現場と営業が噛み合わない」<br>これを感じた経営者に、IQAは今すぐ使える答えを出す。</p>
+    <div style="display:flex;gap:8px;justify-content:center;flex-wrap:wrap;max-width:760px;margin:0 auto;">
+      <div style="background:rgba(240,165,0,.15);border:1px solid rgba(240,165,0,.3);border-radius:6px;padding:7px 14px;font-size:.68rem;color:#F0D080;">Ⅰ 47名を一夜で可視化</div>
+      <div style="background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.1);border-radius:6px;padding:7px 14px;font-size:.68rem;color:#A8C4E0;">Ⅱ 社長と響く人を特定</div>
+      <div style="background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.1);border-radius:6px;padding:7px 14px;font-size:.68rem;color:#A8C4E0;">Ⅲ 部署の断絶を数値化</div>
+      <div style="background:rgba(180,50,50,.2);border:1px solid rgba(180,50,50,.3);border-radius:6px;padding:7px 14px;font-size:.68rem;color:#FFAAAA;">Ⅳ 後継者問題の正体を暴露</div>
+      <div style="background:rgba(0,168,204,.1);border:1px solid rgba(0,168,204,.2);border-radius:6px;padding:7px 14px;font-size:.68rem;color:#80D0E8;">Ⅴ 変革の火種を名指し</div>
+      <div style="background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.1);border-radius:6px;padding:7px 14px;font-size:.68rem;color:#A8C4E0;">Ⅵ 職人の知恵をAIへ</div>
+      <div style="background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.1);border-radius:6px;padding:7px 14px;font-size:.68rem;color:#A8C4E0;">Ⅶ 5年後の姿を描いた</div>
+      <div style="background:rgba(240,165,0,.1);border:1px solid rgba(240,165,0,.2);border-radius:6px;padding:7px 14px;font-size:.68rem;color:#F0D080;">Ⅷ 実行地図を渡した</div>
+    </div>
+  </div>
+
+  <div class="sec">
+    <!-- 共感チェックリスト -->
+    <div style="margin-bottom:28px;">
+      <div style="text-align:center;margin-bottom:20px;">
+        <div style="display:inline-block;background:#1A3A5C;color:#00A8CC;font-size:.68rem;letter-spacing:.2em;padding:6px 20px;border-radius:20px;">あなたの会社には、いくつ当てはまりますか？</div>
+      </div>
+      <div class="g3">
+        <div style="background:#fff;border-radius:10px;border:1px solid #DDE3EC;padding:18px 20px;">
+          <div style="font-size:1.4rem;margin-bottom:8px;">🏢</div>
+          <div style="font-size:.82rem;color:#1A3A5C;font-weight:600;margin-bottom:8px;line-height:1.5;">「あの人がいないと回らない」という社員がいる</div>
+          <p style="font-size:.74rem;color:#6B7A90;line-height:1.7;">ベテランの知恵・判断力が属人化している。マニュアル化しようとしたが、うまくいっていない。</p>
+        </div>
+        <div style="background:#fff;border-radius:10px;border:1px solid #DDE3EC;padding:18px 20px;">
+          <div style="font-size:1.4rem;margin-bottom:8px;">👴</div>
+          <div style="font-size:.82rem;color:#1A3A5C;font-weight:600;margin-bottom:8px;line-height:1.5;">後継者候補はいるが、「本当に任せて大丈夫か」と不安だ</div>
+          <p style="font-size:.74rem;color:#6B7A90;line-height:1.7;">息子・番頭・幹部に任せようとしているが、自分の判断基準が伝わっているか分からない。</p>
+        </div>
+        <div style="background:#fff;border-radius:10px;border:1px solid #DDE3EC;padding:18px 20px;">
+          <div style="font-size:1.4rem;margin-bottom:8px;">🔥</div>
+          <div style="font-size:.82rem;color:#1A3A5C;font-weight:600;margin-bottom:8px;line-height:1.5;">現場と営業・本社が噛み合わない</div>
+          <p style="font-size:.74rem;color:#6B7A90;line-height:1.7;">「現場は保守的」「営業は無茶を言う」——お互いが相手を理解できない状態が続いている。</p>
+        </div>
+        <div style="background:#fff;border-radius:10px;border:1px solid #DDE3EC;padding:18px 20px;">
+          <div style="font-size:1.4rem;margin-bottom:8px;">🤖</div>
+          <div style="font-size:.82rem;color:#1A3A5C;font-weight:600;margin-bottom:8px;line-height:1.5;">AI・DXを進めたいが、誰から始めればいいか分からない</div>
+          <p style="font-size:.74rem;color:#6B7A90;line-height:1.7;">全員に同じ研修をしても効果がない。誰が本当に使いこなせるかが、見えていない。</p>
+        </div>
+        <div style="background:#fff;border-radius:10px;border:1px solid #DDE3EC;padding:18px 20px;">
+          <div style="font-size:1.4rem;margin-bottom:8px;">📊</div>
+          <div style="font-size:.82rem;color:#1A3A5C;font-weight:600;margin-bottom:8px;line-height:1.5;">M&Aや採用で「文化が合わない」という失敗をしたことがある</div>
+          <p style="font-size:.74rem;color:#6B7A90;line-height:1.7;">スキルは申し分ないのに組織に馴染まない。会社を買ったが統合がうまくいかない。</p>
+        </div>
+        <div style="background:#fff;border-radius:10px;border:1px solid #DDE3EC;padding:18px 20px;">
+          <div style="font-size:1.4rem;margin-bottom:8px;">💬</div>
+          <div style="font-size:.82rem;color:#1A3A5C;font-weight:600;margin-bottom:8px;line-height:1.5;">「うちの社員のことを、自分は本当に分かっているか」と感じる瞬間がある</div>
+          <p style="font-size:.74rem;color:#6B7A90;line-height:1.7;">面接や評価で「なんとなく」に頼っている部分がある。定量的な根拠が欲しい。</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- CTA -->
+    <div class="cta-box">
+      <h3>3つ以上当てはまったなら、<br><span style="color:#F0A500;">IQAは今すぐ使えます。</span></h3>
+      <p>北日本ホームズと同じ分析を、あなたの会社の全社員で実施できます。<br>社員数10名〜200名が対象。業種・地域は問いません。<br>まずは経営者の方との対話（無料・1時間）から始めます。</p>
+      <div style="display:flex;gap:16px;justify-content:center;flex-wrap:wrap;">
+        <div style="background:#F0A500;color:#1A3A5C;font-size:.88rem;font-weight:700;padding:14px 36px;border-radius:6px;letter-spacing:.05em;">共同研究・お問い合わせ</div>
+        <div style="background:transparent;color:#fff;font-size:.88rem;font-weight:500;padding:14px 36px;border-radius:6px;letter-spacing:.05em;border:1px solid rgba(255,255,255,.3);">デモを依頼する</div>
+      </div>
+      <div style="font-size:.72rem;color:#6B8AA8;margin-top:12px;">info@comac.jp ｜ 03-6907-0137 ｜ https://comac.jp</div>
+    </div>
+
+    <!-- 引用 -->
+    <div class="quote-grid">
+      <div class="qt" style="border-left:4px solid #1A3A5C;">
+        <div class="qmark">"</div>
+        <p>AIの研修かと思ったら、<br>人と人のつながりの研修だった</p>
+        <div class="qsrc">── IQAアセスメント参加者（製造業・38名）</div>
+      </div>
+      <div class="qt" style="border-left:4px solid #00A8CC;">
+        <div class="qmark">"</div>
+        <p>後継者候補が3人いたが、<br>誰に任せるかが数字で見えた</p>
+        <div class="qsrc">── 代表取締役（流通業・52名）</div>
+      </div>
+      <div class="qt" style="border-left:4px solid #52B788;">
+        <div class="qmark">"</div>
+        <p>「現場と営業の断絶」は<br>性格の問題だと思っていた</p>
+        <div class="qsrc">── 取締役（建設業・61名）</div>
+      </div>
+      <div class="qt" style="border-left:4px solid #F0A500;">
+        <div class="qmark">"</div>
+        <p>71歳のベテランが、<br>一番社長と響き合っていた</p>
+        <div class="qsrc">── 代表取締役（印刷業・42名）</div>
+      </div>
+    </div>
+
+    <!-- 会社情報 -->
+    <div style="background:#F5F7FA;border-radius:10px;padding:20px 24px;border:1px solid #DDE3EC;text-align:center;">
+      <div style="font-size:.68rem;color:#6B7A90;letter-spacing:.1em;margin-bottom:12px;">COMAC — 株式会社日本コミュニケーションアカデミー</div>
+      <div style="display:flex;gap:24px;justify-content:center;flex-wrap:wrap;font-size:.74rem;color:#3A4A5C;">
+        <span>代表取締役：河野克典</span>
+        <span>東京都豊島区雑司が谷3-7-1-1F</span>
+        <span>03-6907-0137</span>
+        <span>info@comac.jp</span>
+        <span>https://comac.jp</span>
+      </div>
+      <div style="font-size:.68rem;color:#6B7A90;margin-top:10px;">特許技術：エピソードlink®（第7620361号）｜ つながるAI®（第7755836号）｜ IQA（出願中）</div>
+    </div>
+  </div>
+</div>
+
+<div class="footer">© 株式会社日本コミュニケーションアカデミー（COMAC）　エピソードlink® つながるAI®　｜　無断転載禁止</div>
+
+<script>
+var col={"探索型":"#70c0e0","革新型":"#70c070","成長型":"#e0c050","均衡型":"#e08050","安定型":"#b06080","効率型":"#9050c0","構造型":"#5070f0","継承型":"#70b0a0"};
+var deptCol={"工務・職人":"#b06080","営業部":"#70c070","設計部":"#3A7BD5","総務経理":"#F0A500","東京支店":"#00A8CC","経営":"#1A3A5C"};
+
+var emp=[
+  // 経営
+  {n:"田中建二（社長）",r2:"代表取締役・創業者（67歳）",d:"構造型",th:325,r:0.85,dept:"経営",sp:"pres"},
+  {n:"田中翔太（副社長）",r2:"後継者候補・息子（32歳）",d:"成長型",th:108,r:0.65,dept:"経営"},
+  {n:"小山内美智子（常務）",r2:"創業期からの番頭（65歳）",d:"構造型",th:295,r:0.72,dept:"経営"},
+  // 工務・職人
+  {n:"佐々木豊",r2:"工務部長（58歳）",d:"継承型",th:335,r:0.78,dept:"工務・職人"},
+  {n:"木村正義",r2:"ベテラン大工（63歳）",d:"継承型",th:342,r:0.85,dept:"工務・職人"},
+  {n:"高田誠",r2:"現場リーダー（44歳）",d:"安定型",th:198,r:0.62,dept:"工務・職人"},
+  {n:"吉田勝",r2:"大工職人（60歳）",d:"継承型",th:338,r:0.78,dept:"工務・職人"},
+  {n:"遠藤正一",r2:"設備担当（48歳）",d:"構造型",th:285,r:0.58,dept:"工務・職人"},
+  {n:"渡辺克己",r2:"左官職人（55歳）",d:"安定型",th:205,r:0.48,dept:"工務・職人"},
+  {n:"橋本一美",r2:"電気担当（38歳）",d:"効率型",th:248,r:0.52,dept:"工務・職人"},
+  {n:"中田亮",r2:"若手大工（27歳）",d:"成長型",th:112,r:0.55,dept:"工務・職人"},
+  {n:"後藤竜也",r2:"大工3年目（29歳）",d:"成長型",th:118,r:0.48,dept:"工務・職人"},
+  {n:"福田一郎",r2:"塗装職人（52歳）",d:"安定型",th:210,r:0.45,dept:"工務・職人"},
+  {n:"石井浩二",r2:"現場管理（40歳）",d:"構造型",th:288,r:0.52,dept:"工務・職人"},
+  // 営業部
+  {n:"鈴木和也",r2:"営業部長（45歳）",d:"革新型",th:68,r:0.68,dept:"営業部"},
+  {n:"山田健太",r2:"営業・変革の火種（30歳）",d:"探索型",th:22,r:0.72,dept:"営業部"},
+  {n:"前田結衣",r2:"営業事務（28歳）",d:"均衡型",th:158,r:0.48,dept:"営業部"},
+  {n:"加藤大輔",r2:"営業（35歳）",d:"成長型",th:115,r:0.52,dept:"営業部"},
+  {n:"西川明",r2:"シニア営業（55歳）",d:"安定型",th:202,r:0.55,dept:"営業部"},
+  {n:"村田恵",r2:"営業アシスタント（31歳）",d:"均衡型",th:162,r:0.42,dept:"営業部"},
+  // 設計部
+  {n:"相澤信男",r2:"設計部長（52歳）",d:"構造型",th:288,r:0.58,dept:"設計部"},
+  {n:"野村美咲",r2:"設計士（29歳）",d:"革新型",th:72,r:0.62,dept:"設計部"},
+  {n:"高橋雄二",r2:"設計士（45歳）",d:"効率型",th:252,r:0.55,dept:"設計部"},
+  // 総務経理
+  {n:"斉藤純子",r2:"経理担当（54歳）",d:"安定型",th:208,r:0.52,dept:"総務経理"},
+  {n:"松本愛",r2:"事務（26歳）",d:"成長型",th:118,r:0.48,dept:"総務経理"},
+  {n:"清水慶子",r2:"経理（42歳）",d:"構造型",th:292,r:0.45,dept:"総務経理"},
+  {n:"伊藤由美",r2:"総務（50歳）",d:"安定型",th:212,r:0.42,dept:"総務経理"},
+  // 東京支店
+  {n:"長谷川健",r2:"東京支店長（48歳）",d:"均衡型",th:155,r:0.58,dept:"東京支店"},
+  {n:"古川晃",r2:"東京営業（40歳）",d:"革新型",th:65,r:0.62,dept:"東京支店"},
+  {n:"三好美香",r2:"東京事務（35歳）",d:"安定型",th:195,r:0.45,dept:"東京支店"},
+  {n:"坂本哲",r2:"東京営業・新人（28歳）",d:"探索型",th:18,r:0.55,dept:"東京支店"},
+];
+
+// 社長との共鳴度計算
+(function(){
+  var pRad=(325-90)*Math.PI/180,pR=0.85;
+  var px=pR*Math.cos(pRad),py=pR*Math.sin(pRad);
+  var dists=[];
+  emp.forEach(function(e){
+    if(e.sp==='pres'){e.umiRes=1.0;return;}
+    var eRad=(e.th-90)*Math.PI/180;
+    var ex=e.r*Math.cos(eRad),ey=e.r*Math.sin(eRad);
+    var d=Math.sqrt((px-ex)*(px-ex)+(py-ey)*(py-ey));
+    e._dist=d;dists.push(d);
+  });
+  var maxD=Math.max.apply(null,dists);
+  emp.forEach(function(e){
+    if(e.sp!=='pres')e.umiRes=parseFloat((1-e._dist/maxD).toFixed(2));
+  });
+  var nonPres=emp.filter(function(e){return e.sp!=='pres';});
+  nonPres.sort(function(a,b){return b.umiRes-a.umiRes;});
+  nonPres.forEach(function(e,i){e.sp=i<5?'top':'';});
+})();
+
+// Tab & Arc control
+function show(i){
+  for(var j=0;j<9;j++){
+    var t=document.getElementById('t'+j),p=document.getElementById('p'+j),ad=document.getElementById('ad'+j);
+    if(t)t.classList.toggle('on',i===j);
+    if(p)p.classList.toggle('on',i===j);
+    if(ad){
+      if(j===i){ad.style.transform='scale(1.25)';ad.style.boxShadow='0 0 10px rgba(0,168,204,.5)';}
+      else{ad.style.transform='scale(1)';ad.style.boxShadow='none';}
+    }
+  }
+}
+
+// Canvas polar
+var cv=document.getElementById('cv');
+var ctx=cv.getContext('2d');
+var CX=250,CY=250,MR=200;
+function toXY(th,r){var rad=(th-90)*Math.PI/180;return[CX+r*MR*Math.cos(rad),CY+r*MR*Math.sin(rad)];}
+(function(){
+  ctx.clearRect(0,0,500,500);
+  [.25,.5,.75,1].forEach(function(r){
+    ctx.beginPath();ctx.arc(CX,CY,r*MR,0,Math.PI*2);
+    ctx.strokeStyle=r===1?'rgba(0,168,204,.35)':'rgba(0,168,204,.12)';ctx.lineWidth=r===1?1.2:.8;ctx.stroke();
+  });
+  var dirs=["探索型","革新型","成長型","均衡型","安定型","効率型","構造型","継承型"];
+  var angs=[22.5,67.5,112.5,157.5,202.5,247.5,292.5,337.5];
+  dirs.forEach(function(d,i){
+    var rad=(angs[i]-90)*Math.PI/180;
+    ctx.beginPath();ctx.moveTo(CX,CY);ctx.lineTo(CX+(MR+4)*Math.cos(rad),CY+(MR+4)*Math.sin(rad));
+    ctx.strokeStyle='rgba(0,168,204,.2)';ctx.lineWidth=.8;ctx.stroke();
+    var lx=CX+(MR+22)*Math.cos(rad),ly=CY+(MR+22)*Math.sin(rad);
+    ctx.fillStyle=col[d];ctx.font='bold 10px Helvetica Neue';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(d,lx,ly);
+  });
+  var pts=[];
+  emp.forEach(function(e){
+    var xy=toXY(e.th,e.r),x=xy[0],y=xy[1],sz=4+e.r*8,c=col[e.d]||'#888';
+    ctx.beginPath();ctx.arc(x,y,sz,0,Math.PI*2);
+    if(e.sp==='pres'){ctx.fillStyle='#1A3A5C';ctx.strokeStyle='#F0A500';ctx.lineWidth=3;}
+    else if(e.sp==='top'){ctx.fillStyle=c;ctx.strokeStyle='#B02020';ctx.lineWidth=2;}
+    else{ctx.fillStyle=c+'bb';ctx.strokeStyle=c+'44';ctx.lineWidth=1;}
+    ctx.fill();ctx.stroke();
+    e._x=x;e._y=y;e._sz=sz;
+  });
+})();
+cv.addEventListener('mousemove',function(ev){
+  var rect=cv.getBoundingClientRect(),mx=ev.clientX-rect.left,my=ev.clientY-rect.top;
+  var tip=document.getElementById('tip'),hit=null;
+  emp.forEach(function(e){var dx=e._x-mx,dy=e._y-my;if(Math.sqrt(dx*dx+dy*dy)<(e._sz||6)+5)hit=e;});
+  if(hit){
+    var rc=hit.umiRes>0.6?'#ff9060':hit.umiRes>0.4?'#e0c050':'#888';
+    tip.innerHTML='<strong style="color:#c0c0ff">'+hit.n+'</strong><br>'+hit.r2+'<br><span style="color:'+col[hit.d]+'">'+hit.d+'</span> (強度 '+hit.r+')<br>社長との共鳴度: <strong style="color:'+rc+'">'+hit.umiRes.toFixed(2)+'</strong>';
+    tip.style.left=(ev.clientX+16)+'px';tip.style.top=(ev.clientY-10)+'px';tip.style.opacity=1;
+  }else{tip.style.opacity=0;}
+});
+cv.addEventListener('mouseleave',function(){document.getElementById('tip').style.opacity=0;});
+
+// Ranking
+var sorted=[].concat(emp).sort(function(a,b){return b.umiRes-a.umiRes;});
+function mkRank(arr,id,isTop){
+  var el=document.getElementById(id);
+  arr.forEach(function(e,i){
+    var pct=Math.max(0,e.umiRes)*100;
+    var c=isTop?(e.umiRes>0.6?'#ff8050':e.umiRes>0.45?'#e0c050':'#70c070'):'#b06080';
+    el.innerHTML+='<div class="ri"><div class="rn">'+(isTop?i+1:'')+'</div>'
+      +'<div class="rb"><div class="rname">'+e.n+'</div>'
+      +'<div class="rmeta">'+e.r2+' · <span style="color:'+col[e.d]+'">'+e.d+'</span></div>'
+      +'<div class="rbar"><div class="rbarfill" style="width:'+pct+'%;background:'+c+'"></div></div></div>'
+      +'<div class="rscore" style="color:'+c+'">'+e.umiRes.toFixed(2)+'</div></div>';
+  });
+}
+mkRank(sorted.slice(0,8),'rt',true);
+mkRank(sorted.slice(-6).reverse(),'rb',false);
+
+// Dept IQA
+var deptKeys=["工務・職人","営業部","設計部","総務経理","東京支店","経営"];
+var deptMap={};
+deptKeys.forEach(function(k){deptMap[k]=[];});
+emp.forEach(function(e){if(deptMap[e.dept])deptMap[e.dept].push(e);});
+
+// Dept dist matrix
+var dorder=["安定型","成長型","均衡型","構造型","継承型","効率型","革新型","探索型"];
+var dr=document.getElementById('deptrow2');
+deptKeys.forEach(function(dept){
+  var ms=deptMap[dept],dc={};
+  ms.forEach(function(e){dc[e.d]=(dc[e.d]||0)+1;});
+  var mc=Math.max.apply(null,dorder.map(function(d){return dc[d]||0;}).concat([1]));
+  var html='<div class="dept-box"><h5 style="color:'+deptCol[dept]+';border-color:'+deptCol[dept]+';">'+dept+'（'+ms.length+'名）</h5>';
+  dorder.forEach(function(d){var n=dc[d]||0;if(!n)return;html+='<div class="dept-bar"><div class="dept-label" style="color:'+col[d]+'">'+d+'</div><div class="dept-bg"><div class="dept-fill" style="width:'+(n/mc*100).toFixed(0)+'%;background:'+col[d]+'99"></div></div><div class="dept-n">'+n+'</div></div>';});
+  html+='</div>';dr.innerHTML+=html;
+});
+
+function deptCentroid(ms){var sx=0,sy=0;ms.forEach(function(e){var rad=(e.th-90)*Math.PI/180;sx+=e.r*Math.cos(rad);sy+=e.r*Math.sin(rad);});return[sx/ms.length,sy/ms.length];}
+function centDist(c1,c2){return Math.sqrt((c1[0]-c2[0])*(c1[0]-c2[0])+(c1[1]-c2[1])*(c1[1]-c2[1]));}
+var centroids={};deptKeys.forEach(function(k){centroids[k]=deptCentroid(deptMap[k]);});
+var allD=[];for(var i=0;i<deptKeys.length;i++)for(var j=i+1;j<deptKeys.length;j++)allD.push(centDist(centroids[deptKeys[i]],centroids[deptKeys[j]]));
+var maxMD=Math.max.apply(null,allD),minMD=Math.min.apply(null,allD);
+
+var mEl=document.getElementById('matrix2');
+var mh='<table style="border-collapse:collapse;width:100%;font-size:.72rem;"><tr><th style="padding:7px 10px;color:#6B7A90;"></th>';
+deptKeys.forEach(function(k){mh+='<th style="padding:7px 8px;color:'+deptCol[k]+';text-align:center;font-weight:500;">'+k+'</th>';});
+mh+='</tr>';
+deptKeys.forEach(function(k1,i){
+  mh+='<tr><td style="padding:7px 10px;color:'+deptCol[k1]+';font-weight:500;">'+k1+'</td>';
+  deptKeys.forEach(function(k2,j){
+    if(i===j){mh+='<td style="padding:7px 8px;text-align:center;color:#DDE3EC;">—</td>';return;}
+    var d=centDist(centroids[k1],centroids[k2]);
+    var norm=(d-minMD)/(maxMD-minMD);
+    var r=Math.round(60+norm*160),g=Math.round(180-norm*120);
+    var label=d<0.25?'近い':d<0.45?'やや近い':d<0.65?'やや遠い':'遠い';
+    var tc=d<0.35?'#52B788':d<0.55?'#F0A500':'#B02020';
+    mh+='<td style="padding:7px 8px;text-align:center;background:rgba('+r+','+g+',80,.12);border-radius:4px;"><div style="font-size:.78rem;font-weight:600;color:'+tc+'">'+d.toFixed(2)+'</div><div style="font-size:.62rem;color:#6B7A90;">'+label+'</div></td>';
+  });
+  mh+='</tr>';
+});
+mh+='</table>';mEl.innerHTML=mh;
+
+// Bridge
+var bridgeScores=emp.filter(function(e){return e.sp!=='pres';}).map(function(e){
+  var rad=(e.th-90)*Math.PI/180,ex=e.r*Math.cos(rad),ey=e.r*Math.sin(rad),tot=0;
+  deptKeys.forEach(function(k){var c=centroids[k];tot+=Math.sqrt((ex-c[0])*(ex-c[0])+(ey-c[1])*(ey-c[1]));});
+  return{e:e,avg:tot/deptKeys.length};
+}).sort(function(a,b){return a.avg-b.avg;});
+var bl=document.getElementById('bridge2');
+bridgeScores.slice(0,6).forEach(function(x,i){
+  var e=x.e;
+  bl.innerHTML+='<div style="background:#0e0e24;border-radius:8px;padding:10px 12px;border-left:3px solid '+deptCol[e.dept]+';">'
+    +'<div style="font-size:.78rem;color:#ccc;font-weight:500;">'+(i+1)+'. '+e.n+'</div>'
+    +'<div style="font-size:.66rem;color:#555;margin-top:2px;">'+e.r2+'</div>'
+    +'<div style="font-size:.66rem;margin-top:4px;"><span style="color:'+deptCol[e.dept]+'">'+e.dept+'</span> · <span style="color:'+col[e.d]+'">'+e.d+'</span></div>'
+    +'</div>';
+});
+
+// Hub (p3)
+var hub3El=document.getElementById('hub3a');
+var withDist=emp.filter(function(e){return e.sp!=='pres';}).map(function(e){return{e:e,dist:e._dist||0};}).sort(function(a,b){return a.dist-b.dist;});
+var maxHD=Math.max.apply(null,withDist.map(function(x){return x.dist;}));
+withDist.slice(0,10).forEach(function(x){
+  var pct=(x.dist/maxHD*100).toFixed(0);
+  var c=x.dist<0.4?'#52B788':x.dist<0.8?'#F0A500':'#B02020';
+  hub3El.innerHTML+='<div class="hub-item"><div class="hub-name">'+x.e.n+'</div>'
+    +'<div class="hub-bg"><div class="hub-fill" style="width:'+pct+'%;background:'+c+'88"></div></div>'
+    +'<div class="hub-score" style="color:'+c+'">'+x.dist.toFixed(2)+'</div></div>';
+});
+
+// Ignition (p4)
+var ig=document.getElementById('ignition');
+var nowDirs=["探索型","革新型"];var midDirs=["成長型","均衡型"];var ltrDirs=["安定型","継承型","構造型","効率型"];
+var buckets=[
+  {label:"今すぐ変革の火種になれる",sub:"探索型・革新型",dirs:nowDirs,border:"#00A8CC",bg:"#E6F7FB",tc:"#007A9A",members:[]},
+  {label:"3〜6ヶ月で転換可能",sub:"成長型・均衡型",dirs:midDirs,border:"#F0A500",bg:"#FFF8E7",tc:"#8A5A00",members:[]},
+  {label:"まず語りを聴く・育てる",sub:"安定型・継承型・構造型・効率型",dirs:ltrDirs,border:"#52B788",bg:"#EAF6EF",tc:"#2E7A50",members:[]},
+];
+emp.filter(function(e){return e.dept==='営業部'||e.dept==='東京支店';}).forEach(function(e){
+  buckets.forEach(function(b){if(b.dirs.indexOf(e.d)>=0)b.members.push(e);});
+});
+buckets.forEach(function(b){
+  var html='<div style="background:'+b.bg+';border-radius:10px;border-top:3px solid '+b.border+';padding:16px 18px;">'
+    +'<div style="font-size:.72rem;color:'+b.tc+';font-weight:600;margin-bottom:4px;">'+b.label+'</div>'
+    +'<div style="font-size:.65rem;color:#6B7A90;margin-bottom:10px;">'+b.sub+'</div>';
+  b.members.forEach(function(e){
+    html+='<div style="padding:6px 0;border-bottom:1px solid rgba(0,0,0,.06);">'
+      +'<div style="font-size:.78rem;color:#1E2A3A;font-weight:500;">'+e.n+'</div>'
+      +'<div style="font-size:.66rem;color:#6B7A90;margin-top:2px;">'+e.r2+'</div>'
+      +'<div style="font-size:.66rem;margin-top:3px;"><span style="color:'+col[e.d]+'">'+e.d+'</span> · 共鳴度 '+e.umiRes.toFixed(2)+'</div></div>';
+  });
+  html+='</div>';ig.innerHTML+=html;
+});
+</script>
+</body>
+</html>

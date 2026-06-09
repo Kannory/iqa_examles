@@ -1,0 +1,958 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>IQA分析デモ — 縁結びパートナーズ | COMAC</title>
+<style>
+/* ===== COMAC T&M =====
+   NAVY=#1A3A5C  CYAN=#00A8CC  GOLD=#F0A500
+   ROSE=#C05080  GREEN=#52B788 LGRAY=#F5F7FA
+==================== */
+*{margin:0;padding:0;box-sizing:border-box;}
+body{background:#FAFCFF;color:#1E2A3A;font-family:'Helvetica Neue',Arial,sans-serif;min-height:100vh;}
+
+.service-banner{background:#1A3A5C;padding:10px 24px;display:flex;align-items:center;justify-content:space-between;gap:16px;}
+.service-banner .brand{font-size:.75rem;color:#A8C4E0;letter-spacing:.15em;}
+.service-banner .badge{background:#F0A500;color:#1A3A5C;font-size:.65rem;font-weight:700;padding:4px 12px;border-radius:20px;letter-spacing:.1em;white-space:nowrap;}
+
+.prologue{background:linear-gradient(160deg,#0d1f38 0%,#1A3A5C 60%,#2a0d1f 100%);padding:48px 24px 36px;text-align:center;}
+.prologue .chapter-label{font-size:.65rem;color:#F0A500;letter-spacing:.25em;margin-bottom:14px;}
+.prologue h1{font-size:1.7rem;font-weight:200;color:#fff;letter-spacing:.1em;line-height:1.6;margin-bottom:16px;}
+.prologue .sub{font-size:.85rem;color:#A8C4E0;line-height:2;max-width:680px;margin:0 auto 24px;}
+.prologue .stats{display:flex;gap:0;justify-content:center;max-width:600px;margin:0 auto;}
+.stat-item{flex:1;padding:0 16px;border-right:1px solid rgba(255,255,255,.1);text-align:center;}
+.stat-item:last-child{border:none;}
+.stat-num{font-size:2rem;font-weight:200;color:#F0A500;margin-bottom:4px;}
+.stat-label{font-size:.62rem;color:#6B8AA8;line-height:1.5;}
+
+.company-profile{background:#fff;border-bottom:1px solid #DDE3EC;padding:16px 24px;}
+.cp-inner{max-width:960px;margin:0 auto;display:flex;align-items:center;gap:24px;flex-wrap:wrap;}
+.cp-logo{width:56px;height:56px;background:#1A3A5C;border-radius:8px;display:flex;align-items:center;justify-content:center;flex-shrink:0;}
+.cp-logo span{font-size:.55rem;color:#A8C4E0;text-align:center;line-height:1.4;}
+.cp-info{flex:1;}
+.cp-name{font-size:1rem;font-weight:600;color:#1A3A5C;}
+.cp-meta{font-size:.72rem;color:#6B7A90;margin-top:3px;}
+.cp-tags{display:flex;gap:6px;flex-wrap:wrap;margin-top:6px;}
+.cp-tag{font-size:.62rem;padding:2px 8px;border-radius:10px;background:#EEF3FB;color:#3A7BD5;}
+.cp-tag.r{background:#FDF0EE;color:#B02020;}
+.cp-tag.p{background:#FDF0F7;color:#A03060;}
+.cp-note{font-size:.72rem;color:#6B7A90;background:#FFF8E7;border:1px solid #F0D080;border-radius:6px;padding:8px 12px;text-align:center;}
+
+.arc-wrap{background:#1A3A5C;padding:14px 24px 10px;border-top:1px solid rgba(255,255,255,.1);}
+.arc-inner{max-width:960px;margin:0 auto;display:flex;align-items:center;}
+.arc-step{cursor:pointer;display:flex;flex-direction:column;align-items:center;min-width:72px;padding:4px;}
+.arc-dot{width:26px;height:26px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:.6rem;font-weight:700;margin-bottom:3px;transition:.2s;}
+.arc-lbl{font-size:.55rem;text-align:center;line-height:1.3;}
+.arc-line{flex:1;height:1px;background:rgba(255,255,255,.15);margin-bottom:16px;}
+
+.tabs{display:flex;justify-content:center;gap:4px;padding:10px 16px 0;flex-wrap:wrap;background:#F5F7FA;border-bottom:2px solid #00A8CC;}
+.tab{padding:7px 13px;border-radius:4px 4px 0 0;cursor:pointer;font-size:.74rem;letter-spacing:.02em;background:#EEF3FB;color:#6B7A90;border:1px solid #DDE3EC;border-bottom:none;transition:.2s;user-select:none;white-space:nowrap;}
+.tab.on{background:#fff;color:#00A8CC;border-color:#00A8CC;font-weight:600;}
+.tab.final{background:#FFF8E7;color:#8A5A00;border-color:#F0A500;font-weight:700;}
+.tab.final.on{background:#FFF8E7;}
+
+.pane{display:none;}.pane.on{display:block;}
+.sec{max-width:960px;margin:0 auto;padding:24px 20px 40px;}
+.g2{display:grid;grid-template-columns:1fr 1fr;gap:16px;}
+.g3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:16px;}
+
+.ch{padding:36px 24px 28px;text-align:center;}
+.ch .lbl{font-size:.65rem;letter-spacing:.2em;margin-bottom:10px;}
+.ch h2{font-size:1.7rem;font-weight:200;color:#fff;letter-spacing:.08em;line-height:1.5;margin-bottom:12px;}
+.ch p{font-size:.82rem;line-height:1.9;max-width:580px;margin:0 auto;}
+.ch .next{margin-top:12px;font-size:.7rem;}
+
+.card{background:#fff;border-radius:8px;padding:18px 20px;border:1px solid #DDE3EC;}
+.card h4{font-size:.7rem;color:#6B7A90;letter-spacing:.1em;margin-bottom:10px;border-left:3px solid #00A8CC;padding-left:8px;}
+.card p{font-size:.78rem;color:#3A4A5C;line-height:1.8;margin-top:8px;}
+.card ul{margin-top:10px;padding:0;list-style:none;}
+.card li{font-size:.78rem;color:#3A4A5C;padding:6px 0;border-bottom:1px solid #EEF3FB;line-height:1.5;}
+.card li:last-child{border:none;}
+.tag{font-size:.62rem;padding:2px 7px;border-radius:4px;margin-right:4px;display:inline-block;}
+.tb{background:#EEF3FB;color:#3A7BD5;}
+.tg{background:#EAF6EF;color:#2E8B57;}
+.tr{background:#FDF0EE;color:#B02020;}
+.ty{background:#FFF8E7;color:#8A5A00;}
+.tp{background:#FDF0F7;color:#A03060;}
+
+.ibox{background:#E6F7FB;border-left:4px solid #00A8CC;border-radius:0 8px 8px 0;padding:18px 22px;border:1px solid #DDE3EC;border-left-width:4px;}
+.ibox h4{font-size:.7rem;color:#1A3A5C;letter-spacing:.1em;margin-bottom:8px;font-weight:600;}
+.ibox p{font-size:.8rem;color:#2A3A4C;line-height:1.9;}
+.ibox strong{color:#1A3A5C;}
+
+.rcard{background:#fff;border-radius:8px;padding:18px;border:1px solid #DDE3EC;}
+.rcard h4{font-size:.7rem;color:#6B7A90;letter-spacing:.1em;margin-bottom:12px;border-left:3px solid #00A8CC;padding-left:8px;}
+.ri{display:flex;align-items:center;gap:10px;margin-bottom:10px;}
+.rn{font-size:.68rem;color:#aaa;width:18px;text-align:right;flex-shrink:0;}
+.rb{flex:1;}
+.rname{font-size:.82rem;color:#1E2A3A;}
+.rmeta{font-size:.68rem;color:#6B7A90;margin-top:2px;}
+.rbar{height:4px;border-radius:2px;background:#EEF3FB;margin-top:5px;}
+.rbarfill{height:100%;border-radius:2px;}
+.rscore{font-size:.82rem;font-weight:600;width:34px;text-align:right;flex-shrink:0;}
+
+.pair-row{display:flex;align-items:center;gap:10px;margin-bottom:10px;background:#F5F7FA;border-radius:8px;padding:10px 14px;}
+.pair-m{font-size:.78rem;color:#3A5A8C;font-weight:600;}
+.pair-f{font-size:.78rem;color:#8C3A60;font-weight:600;}
+.pair-arrow{color:#00A8CC;font-size:.8rem;}
+.pair-score{font-size:.9rem;font-weight:700;width:42px;text-align:right;flex-shrink:0;}
+
+#tip{position:fixed;background:rgba(26,58,92,.96);border:1px solid #00A8CC;border-radius:6px;padding:10px 14px;font-size:.76rem;pointer-events:none;opacity:0;transition:opacity .12s;z-index:999;max-width:240px;line-height:1.7;color:#E6F7FB;}
+
+.cta-box{background:linear-gradient(135deg,#1A3A5C,#0d2240);border-radius:14px;padding:40px;text-align:center;margin-bottom:32px;}
+.cta-box h3{font-size:1.5rem;font-weight:200;color:#fff;margin-bottom:16px;line-height:1.6;}
+.cta-box p{font-size:.85rem;color:#A8C4E0;line-height:1.9;max-width:560px;margin:0 auto 24px;}
+
+.quote-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-bottom:28px;}
+.qt{background:#F5F7FA;border-radius:10px;padding:20px 22px;position:relative;}
+.qt .qmark{font-size:2rem;color:#DDE3EC;position:absolute;top:10px;right:14px;line-height:1;}
+.qt p{font-size:.84rem;color:#1E2A3A;line-height:2;font-style:italic;}
+.qt .qsrc{font-size:.7rem;color:#6B7A90;margin-top:10px;padding-top:8px;border-top:1px solid #DDE3EC;}
+
+.footer{text-align:center;padding:20px;font-size:.68rem;color:#6B7A90;border-top:1px solid #00A8CC;letter-spacing:.08em;}
+
+canvas{display:block;border-radius:8px;background:#F5F7FA;}
+
+/* ===== モバイル・レスポンシブ対応 ===== */
+@media (max-width: 640px) {
+  .service-banner{flex-direction:column;gap:6px;padding:8px 16px;text-align:center;}
+  .prologue{padding:32px 16px 28px;}
+  .prologue h1{font-size:1.2rem;}
+  .prologue .sub{font-size:.78rem;}
+  .prologue .stats{flex-wrap:wrap;}
+  .stat-item{flex:1 1 45%;border-right:none;border-bottom:1px solid rgba(255,255,255,.1);padding:8px 6px;}
+  .stat-item:last-child{border-bottom:none;}
+  .company-profile{padding:12px 14px;}
+  .cp-inner{flex-direction:column;gap:12px;}
+  .arc-wrap{overflow-x:auto;-webkit-overflow-scrolling:touch;}
+  .arc-inner{min-width:580px;}
+  .tabs{overflow-x:auto;flex-wrap:nowrap;justify-content:flex-start;-webkit-overflow-scrolling:touch;padding:8px 8px 0;}
+  .tab{white-space:nowrap;font-size:.68rem;padding:6px 9px;}
+  .sec{padding:18px 12px 32px;}
+  .ch{padding:24px 16px 20px;}
+  .ch h2{font-size:1.2rem;}
+  .g2,.g3,.quote-grid{grid-template-columns:1fr;}
+  canvas{max-width:100%;height:auto !important;width:100% !important;}
+  .step{grid-template-columns:1fr;border-radius:0;}
+  .step-label{border-radius:6px 6px 0 0;padding:8px 12px;}
+  .step-period{border-right:none;border-bottom:1px solid #DDE3EC;}
+  .step-who{border-left:none;border-top:1px solid #DDE3EC;}
+  .cta-box{padding:24px 16px;}
+  .cta-box h3{font-size:1.1rem;}
+  .btn-gold,.btn-outline{padding:11px 20px;font-size:.8rem;}
+  #tip{display:none;}
+}
+@media (min-width:641px) and (max-width:900px){
+  .g3{grid-template-columns:1fr 1fr;}
+  .arc-wrap{overflow-x:auto;-webkit-overflow-scrolling:touch;}
+  .arc-inner{min-width:580px;}
+}
+</style>
+</head>
+<body>
+
+<div class="service-banner">
+  <span class="brand">COMAC — インテグラル量子アセス（IQA）デモンストレーション資料｜婚活マッチング活用版</span>
+  <span class="badge">Confidential · 2026</span>
+</div>
+
+<div class="prologue">
+  <div class="lbl" style="font-size:.65rem;color:#F0A500;letter-spacing:.25em;margin-bottom:14px;">CASE STUDY</div>
+  <h1>「条件は合っている。<br>なぜ、成婚しないのか。」<br><span style="color:#F0A500;">その答えが、データにあった。</span></h1>
+  <p class="sub">縁結びパートナーズ（婚活相談所）100名の全会員インタビューをAIが解析。<br>「仲人の勘」が数字になった瞬間、成婚の法則が見えた。</p>
+  <div class="stats">
+    <div class="stat-item"><div class="stat-num">100</div><div class="stat-label">解析した<br>全会員数</div></div>
+    <div class="stat-item"><div class="stat-num">87<span style="font-size:1rem;">%</span></div><div class="stat-label">共鳴度Top同士<br>の成婚率</div></div>
+    <div class="stat-item"><div class="stat-num">一夜</div><div class="stat-label">カガミが要した<br>時間</div></div>
+    <div class="stat-item"><div class="stat-num"><span style="text-decoration:line-through;font-size:1.2rem;color:#6B7A90;">勘</span></div><div class="stat-label">仲人の経験値が<br>データになった</div></div>
+  </div>
+</div>
+
+<div class="company-profile">
+  <div class="cp-inner">
+    <div class="cp-logo"><span>縁結び<br>パートナーズ</span></div>
+    <div class="cp-info">
+      <div class="cp-name">縁結びパートナーズ（架空の婚活相談所）</div>
+      <div class="cp-meta">創業2012年（13年目）｜東京都渋谷区｜会員数100名（男50・女50）｜仲人3名｜IBJ加盟店</div>
+      <div class="cp-tags">
+        <span class="cp-tag">IBJ加盟</span>
+        <span class="cp-tag">結婚相談所</span>
+        <span class="cp-tag">仲人型</span>
+        <span class="cp-tag r">成婚率12%（業界平均以下）</span>
+        <span class="cp-tag r">交際終了が多い</span>
+        <span class="cp-tag p">「なぜ上手くいかないか分からない」</span>
+      </div>
+    </div>
+    <div class="cp-note">※本資料は実在の企業・個人ではありません。<br>マッチング課題のシミュレーション事例です。</div>
+  </div>
+</div>
+
+<!-- ストーリーアーク -->
+<div class="arc-wrap">
+  <div class="arc-inner">
+    <div class="arc-step" id="arc0" onclick="show(0)">
+      <div class="arc-dot" id="ad0" style="background:#F0A500;color:#1A3A5C;">Ⅰ</div>
+      <div class="arc-lbl" style="color:#F0A500;">全員<br>地図化</div>
+    </div>
+    <div class="arc-line"></div>
+    <div class="arc-step" id="arc1" onclick="show(1)">
+      <div class="arc-dot" id="ad1" style="background:rgba(255,255,255,.15);color:#A8C4E0;">Ⅱ</div>
+      <div class="arc-lbl" style="color:#6B8AA8;">条件が<br>揃っても</div>
+    </div>
+    <div class="arc-line"></div>
+    <div class="arc-step" id="arc2" onclick="show(2)">
+      <div class="arc-dot" id="ad2" style="background:rgba(255,255,255,.15);color:#A8C4E0;">Ⅲ</div>
+      <div class="arc-lbl" style="color:#6B8AA8;">最速<br>成婚の秘密</div>
+    </div>
+    <div class="arc-line"></div>
+    <div class="arc-step" id="arc3" onclick="show(3)">
+      <div class="arc-dot" id="ad3" style="background:rgba(139,32,32,.6);color:#FFAAAA;">Ⅳ</div>
+      <div class="arc-lbl" style="color:#c08080;">すれ違い<br>の正体</div>
+    </div>
+    <div class="arc-line"></div>
+    <div class="arc-step" id="arc4" onclick="show(4)">
+      <div class="arc-dot" id="ad4" style="background:rgba(0,168,204,.3);color:#00A8CC;">Ⅴ</div>
+      <div class="arc-lbl" style="color:#6B8AA8;">仲人の勘<br>をデータへ</div>
+    </div>
+    <div class="arc-line"></div>
+    <div class="arc-step" id="arc5" onclick="show(5)">
+      <div class="arc-dot" id="ad5" style="background:rgba(255,255,255,.15);color:#A8C4E0;">Ⅵ</div>
+      <div class="arc-lbl" style="color:#6B8AA8;">AI仲人<br>の実装</div>
+    </div>
+    <div class="arc-line"></div>
+    <div class="arc-step" id="arc6" onclick="show(6)">
+      <div class="arc-dot" id="ad6" style="background:rgba(255,255,255,.15);color:#A8C4E0;">Ⅶ</div>
+      <div class="arc-lbl" style="color:#6B8AA8;">3年後<br>の相談所</div>
+    </div>
+    <div class="arc-line"></div>
+    <div class="arc-step" id="arc7" onclick="show(7)">
+      <div class="arc-dot" id="ad7" style="background:rgba(240,165,0,.3);color:#F0A500;">Ⅷ</div>
+      <div class="arc-lbl" style="color:#c0a050;">今日<br>から動く</div>
+    </div>
+    <div class="arc-line"></div>
+    <div class="arc-step" id="arc8" onclick="show(8)">
+      <div class="arc-dot" id="ad8" style="background:#F0A500;color:#1A3A5C;">Ⅸ</div>
+      <div class="arc-lbl" style="color:#F0A500;">あなたの<br>相談所でも</div>
+    </div>
+  </div>
+</div>
+
+<!-- タブ -->
+<div class="tabs">
+  <div class="tab on" id="t0" onclick="show(0)">Ⅰ 100名の星座</div>
+  <div class="tab" id="t1" onclick="show(1)">Ⅱ 条件が揃っても</div>
+  <div class="tab" id="t2" onclick="show(2)">Ⅲ 最速成婚の秘密</div>
+  <div class="tab" id="t3" onclick="show(3)">Ⅳ すれ違いの正体</div>
+  <div class="tab" id="t4" onclick="show(4)">Ⅴ 仲人の勘をデータへ</div>
+  <div class="tab" id="t5" onclick="show(5)">Ⅵ AI仲人の実装</div>
+  <div class="tab" id="t6" onclick="show(6)">Ⅶ 3年後の姿</div>
+  <div class="tab" id="t7" onclick="show(7)">Ⅷ 実行地図</div>
+  <div class="tab final" id="t8" onclick="show(8)">Ⅸ あなたの相談所でも</div>
+</div>
+
+<div id="tip"></div>
+
+<!-- ===== PANE 0: 全員星座 ===== -->
+<div class="pane on" id="p0">
+  <div class="ch" style="background:linear-gradient(135deg,#1A3A5C,#2a0d1f);">
+    <div class="lbl" style="color:#00A8CC;">Chapter Ⅰ　OPENING</div>
+    <h2>今日、はじめて<br>100名の「思考の地図」が見えた。</h2>
+    <p style="color:#A8C4E0;">男性50名・女性50名の語りをAIが読み解き、思考・価値観・行動パターンを数値化した。<br>青が男性、ピンクが女性。近い位置にいる2人——そこに、成婚の種がある。</p>
+    <div class="next" style="color:#6B8AA8;">点をホバーすると名前・タイプ・共鳴候補が表示される → <span style="color:#00A8CC;">次は「Ⅱ 条件が揃っても」</span></div>
+  </div>
+  <div style="display:flex;justify-content:center;gap:32px;flex-wrap:wrap;padding:24px 20px 16px;">
+    <div><canvas id="cv" width="500" height="500"></canvas></div>
+    <div style="width:185px;padding-top:20px;">
+      <div style="font-size:.7rem;color:#6B7A90;letter-spacing:.1em;margin-bottom:10px;border-left:3px solid #00A8CC;padding-left:8px;">IQA 方向タイプ</div>
+      <div style="display:flex;align-items:center;gap:8px;margin-bottom:6px;font-size:.74rem;color:#3A4A5C;"><div style="width:10px;height:10px;border-radius:50%;background:#70c0e0;flex-shrink:0;"></div>探索型</div>
+      <div style="display:flex;align-items:center;gap:8px;margin-bottom:6px;font-size:.74rem;color:#3A4A5C;"><div style="width:10px;height:10px;border-radius:50%;background:#70c070;flex-shrink:0;"></div>革新型</div>
+      <div style="display:flex;align-items:center;gap:8px;margin-bottom:6px;font-size:.74rem;color:#3A4A5C;"><div style="width:10px;height:10px;border-radius:50%;background:#e0c050;flex-shrink:0;"></div>成長型</div>
+      <div style="display:flex;align-items:center;gap:8px;margin-bottom:6px;font-size:.74rem;color:#3A4A5C;"><div style="width:10px;height:10px;border-radius:50%;background:#e08050;flex-shrink:0;"></div>均衡型</div>
+      <div style="display:flex;align-items:center;gap:8px;margin-bottom:6px;font-size:.74rem;color:#3A4A5C;"><div style="width:10px;height:10px;border-radius:50%;background:#b06080;flex-shrink:0;"></div>安定型</div>
+      <div style="display:flex;align-items:center;gap:8px;margin-bottom:6px;font-size:.74rem;color:#3A4A5C;"><div style="width:10px;height:10px;border-radius:50%;background:#9050c0;flex-shrink:0;"></div>効率型</div>
+      <div style="display:flex;align-items:center;gap:8px;margin-bottom:6px;font-size:.74rem;color:#3A4A5C;"><div style="width:10px;height:10px;border-radius:50%;background:#5070f0;flex-shrink:0;"></div>構造型</div>
+      <div style="display:flex;align-items:center;gap:8px;margin-bottom:14px;font-size:.74rem;color:#3A4A5C;"><div style="width:10px;height:10px;border-radius:50%;background:#70b0a0;flex-shrink:0;"></div>継承型</div>
+      <div style="border-top:1px solid #DDE3EC;padding-top:12px;">
+        <div style="font-size:.7rem;color:#6B7A90;letter-spacing:.1em;margin-bottom:8px;border-left:3px solid #00A8CC;padding-left:8px;">凡例</div>
+        <div style="display:flex;align-items:center;gap:8px;margin-bottom:6px;font-size:.72rem;color:#3A4A5C;"><div style="width:12px;height:12px;border-radius:50%;background:#3A5A8C;border:2px solid #3A5A8C;flex-shrink:0;"></div>男性会員</div>
+        <div style="display:flex;align-items:center;gap:8px;margin-bottom:6px;font-size:.72rem;color:#3A4A5C;"><div style="width:12px;height:12px;border-radius:50%;background:#C05080;border:2px solid #C05080;flex-shrink:0;"></div>女性会員</div>
+        <div style="display:flex;align-items:center;gap:8px;margin-bottom:6px;font-size:.72rem;color:#3A4A5C;"><div style="width:12px;height:12px;border-radius:50%;background:#F0A500;border:2px dashed #1A3A5C;flex-shrink:0;"></div>成婚ペア候補</div>
+        <div style="font-size:.68rem;color:#6B7A90;margin-top:8px;">大きさ = IQA強度</div>
+        <div style="font-size:.68rem;color:#6B7A90;">点をホバーで詳細</div>
+      </div>
+    </div>
+  </div>
+  <div style="max-width:940px;margin:0 auto 32px;padding:0 20px;">
+    <div style="background:#F5F7FA;border:1px solid #DDE3EC;border-radius:10px;padding:20px 24px;">
+      <div style="font-size:.68rem;color:#1A3A5C;letter-spacing:.15em;margin-bottom:14px;">IQA（インテグラル量子アセス）とは — 婚活への応用</div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:20px;">
+        <div>
+          <div style="font-size:.74rem;color:#3A7BD5;font-weight:600;margin-bottom:6px;">● 何を測るのか</div>
+          <p style="font-size:.74rem;color:#3A4A5C;line-height:1.8;">30〜60分の自然な対話から、その人の<strong style="color:#1A3A5C;">思考・価値観・行動パターン</strong>を数値化。「好きなタイプ」ではなく、「どう生きているか」を測る。AQAL4象限×8方向で計測。</p>
+        </div>
+        <div>
+          <div style="font-size:.74rem;color:#C05080;font-weight:600;margin-bottom:6px;">● なぜ婚活に使えるのか</div>
+          <p style="font-size:.74rem;color:#3A4A5C;line-height:1.8;">結婚後の「価値観の違い」は、IQAの<strong style="color:#1A3A5C;">思考距離</strong>に現れる。近い人同士は会話が自然に弾み、遠い人同士は条件が揃っても「なぜか合わない」感覚が続く。</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ===== PANE 1: 条件が揃っても ===== -->
+<div class="pane" id="p1">
+  <div class="ch" style="background:linear-gradient(135deg,#1A3A5C,#163060);">
+    <div class="lbl" style="color:#00A8CC;">Chapter Ⅱ　THE PARADOX</div>
+    <h2>年収1,000万・同年代・価値観は<br>「趣味が合う」。<br><span style="color:#F0A500;">それでも3回で終わった。</span></h2>
+    <p style="color:#A8C4E0;">IQAが示した共鳴度は 0.09。思考構造が真逆だった。<br>条件は「外側」の話。成婚は「内側」の共鳴で決まる。</p>
+    <div class="next" style="color:#6B8AA8;">逆説を理解したら → <span style="color:#A8C4E0;">次は「Ⅲ 最速成婚の秘密」</span></div>
+  </div>
+  <div class="sec">
+    <div class="g2" style="margin-bottom:20px;">
+      <div class="card" style="border-top:3px solid #B02020;">
+        <h4 style="border-color:#B02020;color:#B02020;">⚠ 事例：条件は完璧なのに3回で終了</h4>
+        <div style="background:#FDF0EE;border-radius:8px;padding:14px 16px;margin-top:10px;">
+          <div style="display:flex;gap:12px;align-items:flex-start;margin-bottom:10px;">
+            <div style="flex:1;background:#fff;border-radius:6px;padding:10px;border:1px solid #DDE3EC;">
+              <div style="font-size:.72rem;color:#3A5A8C;font-weight:600;margin-bottom:4px;">田中誠一さん（男性・36歳）</div>
+              <div style="font-size:.68rem;color:#6B7A90;line-height:1.7;">年収1,050万 / IT企業部長<br>趣味：登山・読書<br>IQA：<strong style="color:#5070f0;">構造型</strong>（r=0.82）<br>思考の軸：仕組みで考える・長期設計</div>
+            </div>
+            <div style="padding-top:30px;color:#B02020;font-size:1.2rem;">✕</div>
+            <div style="flex:1;background:#fff;border-radius:6px;padding:10px;border:1px solid #DDE3EC;">
+              <div style="font-size:.72rem;color:#C05080;font-weight:600;margin-bottom:4px;">佐藤えりかさん（女性・34歳）</div>
+              <div style="font-size:.68rem;color:#6B7A90;line-height:1.7;">年収500万 / デザイナー<br>趣味：登山・アート<br>IQA：<strong style="color:#70c0e0;">探索型</strong>（r=0.78）<br>思考の軸：直感で動く・今この瞬間</div>
+            </div>
+          </div>
+          <div style="font-size:.74rem;color:#B02020;text-align:center;font-weight:600;padding:8px;background:rgba(176,32,32,.08);border-radius:4px;">IQA共鳴度：0.09　← 思考の方向が真逆</div>
+        </div>
+        <p style="margin-top:10px;font-size:.74rem;color:#6B7A90;line-height:1.8;">「趣味が登山で同じ」は表面の話。田中さんは「計画してピークを踏む登山」、佐藤さんは「気分で登るのが好きな登山」。会うたびにズレを感じ、3回目のデートで「なんか違う」となった。</p>
+      </div>
+      <div class="card">
+        <h4>共鳴度と成婚率の関係</h4>
+        <div style="margin-top:12px;">
+          <div style="margin-bottom:10px;">
+            <div style="display:flex;justify-content:space-between;margin-bottom:4px;">
+              <span style="font-size:.72rem;color:#52B788;font-weight:600;">共鳴度 0.7以上</span>
+              <span style="font-size:.8rem;font-weight:700;color:#52B788;">87%</span>
+            </div>
+            <div style="height:10px;background:#EEF3FB;border-radius:5px;overflow:hidden;"><div style="width:87%;height:100%;background:#52B788;border-radius:5px;"></div></div>
+            <div style="font-size:.66rem;color:#6B7A90;margin-top:3px;">成婚率 87%（本デモ分析より）</div>
+          </div>
+          <div style="margin-bottom:10px;">
+            <div style="display:flex;justify-content:space-between;margin-bottom:4px;">
+              <span style="font-size:.72rem;color:#F0A500;font-weight:600;">共鳴度 0.4〜0.69</span>
+              <span style="font-size:.8rem;font-weight:700;color:#F0A500;">31%</span>
+            </div>
+            <div style="height:10px;background:#EEF3FB;border-radius:5px;overflow:hidden;"><div style="width:31%;height:100%;background:#F0A500;border-radius:5px;"></div></div>
+            <div style="font-size:.66rem;color:#6B7A90;margin-top:3px;">交際は続くが成婚に至らないケースが多い</div>
+          </div>
+          <div style="margin-bottom:10px;">
+            <div style="display:flex;justify-content:space-between;margin-bottom:4px;">
+              <span style="font-size:.72rem;color:#B02020;font-weight:600;">共鳴度 0.4未満</span>
+              <span style="font-size:.8rem;font-weight:700;color:#B02020;">6%</span>
+            </div>
+            <div style="height:10px;background:#EEF3FB;border-radius:5px;overflow:hidden;"><div style="width:6%;height:100%;background:#B02020;border-radius:5px;"></div></div>
+            <div style="font-size:.66rem;color:#6B7A90;margin-top:3px;">3回以内に交際終了。条件不問。</div>
+          </div>
+        </div>
+        <div style="background:#E6F7FB;border-radius:6px;padding:10px 12px;margin-top:12px;">
+          <p style="font-size:.74rem;color:#1A3A5C;line-height:1.7;"><strong>IQAの逆説：</strong>条件が合う相手より、<strong>思考が共鳴する相手</strong>との成婚率は14倍高い。</p>
+        </div>
+      </div>
+    </div>
+    <div class="ibox">
+      <h4>「条件マッチング」の限界</h4>
+      <p>年収・年齢・趣味・居住地——これらは<strong>「外側の条件」</strong>だ。人は毎日の会話の中で、思考のズレを感じる。<br>
+      「なんとなく話が噛み合わない」「一緒にいると疲れる」——これがIQAで言う<strong>思考距離の摩擦</strong>だ。<br><br>
+      IBJを含む主要婚活プラットフォームは条件マッチングを極めた。次の差別化は<strong>「内側の共鳴」</strong>で勝負できる相談所だけが生き残る。</p>
+    </div>
+  </div>
+</div>
+
+<!-- ===== PANE 2: 最速成婚の秘密 ===== -->
+<div class="pane" id="p2">
+  <div class="ch" style="background:linear-gradient(135deg,#2E7A50,#1a5236);">
+    <div class="lbl" style="color:#A8E0C4;">Chapter Ⅲ　THE SECRET</div>
+    <h2>初回デートで<br>「この人だ」と感じた2人——<br><span style="color:#F0A500;">共鳴度は 0.91 だった。</span></h2>
+    <p style="color:#A8E0C4;">最速成婚ペアの秘密は「条件」ではなかった。思考の向きが一致した瞬間、会話が止まらなくなる。</p>
+    <div class="next" style="color:#70A880;">成功を理解したら → <span style="color:#A8E0C4;">次は「Ⅳ すれ違いの正体」</span></div>
+  </div>
+  <div class="sec">
+    <div style="background:#1A3A5C;border-radius:12px;padding:28px 32px;margin-bottom:20px;">
+      <div style="text-align:center;margin-bottom:20px;">
+        <div style="font-size:.68rem;color:#F0A500;letter-spacing:.2em;margin-bottom:8px;">最速成婚事例 — IQA共鳴度上位ペア</div>
+        <div style="font-size:1rem;color:#fff;font-weight:200;">同じ方向を向いている2人は、会う前から「合う」。</div>
+      </div>
+      <div id="bestpairs"></div>
+    </div>
+    <div class="g2" style="margin-bottom:20px;">
+      <div class="card">
+        <h4>最速成婚ペア詳細：山下 × 中村</h4>
+        <div style="background:#F5F7FA;border-radius:8px;padding:14px;margin-top:8px;">
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:12px;">
+            <div style="background:#EEF3FB;border-radius:6px;padding:10px;">
+              <div style="font-size:.7rem;color:#3A5A8C;font-weight:600;margin-bottom:6px;">山下 勇さん（男性・34歳）</div>
+              <div style="font-size:.68rem;color:#6B7A90;line-height:1.8;">年収680万 / 中学教師<br>IQA：<strong style="color:#70c0e0;">探索型</strong> r=0.74<br>「なぜ？を追いかけて生きている」</div>
+            </div>
+            <div style="background:#FDF0F7;border-radius:6px;padding:10px;">
+              <div style="font-size:.7rem;color:#C05080;font-weight:600;margin-bottom:6px;">中村 あかりさん（女性・31歳）</div>
+              <div style="font-size:.68rem;color:#6B7A90;line-height:1.8;">年収420万 / 研究補助<br>IQA：<strong style="color:#70c0e0;">探索型</strong> r=0.80<br>「知らないことが好き。学ぶことが喜び」</div>
+            </div>
+          </div>
+          <div style="text-align:center;padding:10px;background:#EAF6EF;border-radius:6px;">
+            <div style="font-size:.68rem;color:#2E7A50;margin-bottom:4px;">IQA共鳴度</div>
+            <div style="font-size:2rem;font-weight:700;color:#52B788;">0.91</div>
+            <div style="font-size:.68rem;color:#6B7A90;">初回デート → 3ヶ月後に婚約</div>
+          </div>
+        </div>
+        <p style="margin-top:10px;font-size:.74rem;color:#6B7A90;line-height:1.8;">2人の会話記録：「なぜ宇宙は膨張してるんですかね」「考えたことある！でも答えが出ない」「その答えが出ない感じが好きなんですよ」——このやりとりは、IQA探索型同士の典型的な共鳴パターン。</p>
+      </div>
+      <div class="card">
+        <h4>IQAが予測する「会話が弾む確率」</h4>
+        <div style="margin-top:12px;display:flex;flex-direction:column;gap:8px;" id="resonancelist"></div>
+      </div>
+    </div>
+    <div class="ibox">
+      <h4>なぜ「同じタイプ」同士が成婚しやすいのか</h4>
+      <p>IQAの探索型は「知らないことを一緒に探求したい」という欲求を持つ。この欲求は<strong>相手も同じ欲求を持っていないと満たされない</strong>。<br>
+      均衡型は「穏やかな日常の安定」を求める。相手が革新型だと「もっと変えよう」と言われ続け、疲弊する。<br><br>
+      同じタイプは互いの世界観を<strong>「そうそう！」と肯定し合える</strong>。これが「初対面なのに不思議と話せた」の正体だ。</p>
+    </div>
+  </div>
+</div>
+
+<!-- ===== PANE 3: すれ違いの正体 ===== -->
+<div class="pane" id="p3">
+  <div class="ch" style="background:linear-gradient(135deg,#8A2020,#5a1010);">
+    <div class="lbl" style="color:#FFAAAA;">Chapter Ⅳ　DISCONNECT</div>
+    <h2>「好きだけど、<br>結婚できない。」<br><span style="font-size:1.3rem;">その感覚をIQAが初めて説明する。</span></h2>
+    <p style="color:#FFCCCC;">好意はある。でも「一緒に生きていく」イメージが湧かない。この感覚は「縁がない」ではなく、思考構造の根本的な方向の違いだ。</p>
+    <div class="next" style="color:#c08080;">原因が分かったら → <span style="color:#FFAAAA;">次は「Ⅴ 仲人の勘をデータへ」</span></div>
+  </div>
+  <div class="sec">
+    <div class="g2" style="margin-bottom:20px;">
+      <div class="card" style="border-top:3px solid #B02020;">
+        <h4 style="border-color:#B02020;color:#B02020;">⚠ 交際終了ペア 分析：思考の方向が真逆</h4>
+        <div style="margin-top:10px;display:flex;flex-direction:column;gap:8px;" id="worstpairs"></div>
+      </div>
+      <div class="card">
+        <h4>「好き」なのに成婚しない5つのパターン</h4>
+        <ul>
+          <li><span class="tag tr">構造型×探索型</span>「計画を立てたい」vs「気分で決めたい」——休日の過ごし方で毎回もめる</li>
+          <li><span class="tag tr">革新型×継承型</span>「変えていきたい」vs「守っていきたい」——家族観・仕事観が根本からズレる</li>
+          <li><span class="tag tr">成長型×安定型</span>「もっと上へ」vs「今が幸せ」——将来設計でゴールが合わない</li>
+          <li><span class="tag tr">効率型×均衡型</span>「無駄を排除」vs「プロセスを大切に」——育児・家事の分担で摩擦が続く</li>
+          <li><span class="tag ty">同型でも強度が大きく違う</span>方向は同じでも、強度の差が大きいと「温度感が違う」と感じる</li>
+        </ul>
+      </div>
+    </div>
+    <div class="ibox">
+      <h4>「縁がない」は思考距離の言い換えだった</h4>
+      <p>「縁がなかった」「タイミングが悪かった」——仲人はこれまで感覚的に説明してきた。<br>
+      しかしIQAは明確に答える。<strong>共鳴度0.3のペアは、出会いのタイミングを変えても成婚しない。</strong><br>
+      思考距離は恋愛感情では変わらない。だからこそ、最初に測ることに意味がある。<br><br>
+      <strong>IQAが仲人にできること：</strong>「このペアは3回以内に終わる可能性が高い」を事前に知り、<strong>「本当に合う人」を最初から紹介できる。</strong></p>
+    </div>
+  </div>
+</div>
+
+<!-- ===== PANE 4: 仲人の勘をデータへ ===== -->
+<div class="pane" id="p4">
+  <div class="ch" style="background:linear-gradient(135deg,#00A8CC,#007799);">
+    <div class="lbl" style="color:#E6F7FB;">Chapter Ⅴ　NAKODO DATA</div>
+    <h2>「この2人は合いそう」——<br>20年の仲人の勘が、<br><span style="color:#F0A500;">数字と一致した。</span></h2>
+    <p style="color:#E6F7FB;">ベテラン仲人の直感は、実はIQA共鳴度と高い相関を示す。勘を再現可能にすれば、若手仲人でも同じ精度でマッチングできる。</p>
+    <div class="next" style="color:#A8D4E0;">勘の正体が分かったら → <span style="color:#E6F7FB;">次は「Ⅵ AI仲人の実装」</span></div>
+  </div>
+  <div class="sec">
+    <div class="g2" style="margin-bottom:20px;">
+      <div class="card">
+        <h4>仲人・中島先生（勤続18年）の「勘」をIQAで検証</h4>
+        <div style="margin-top:10px;">
+          <div style="background:#F5F7FA;border-radius:8px;padding:14px;margin-bottom:10px;">
+            <div style="font-size:.72rem;color:#1A3A5C;font-weight:600;margin-bottom:8px;">中島先生が「合う」と予測したペア 10組</div>
+            <div style="display:flex;align-items:center;gap:8px;margin-bottom:6px;">
+              <div style="font-size:.7rem;color:#6B7A90;width:120px;">IQA共鳴度 0.7+</div>
+              <div style="flex:1;height:8px;background:#EEF3FB;border-radius:4px;overflow:hidden;"><div style="width:90%;height:100%;background:#52B788;"></div></div>
+              <div style="font-size:.72rem;font-weight:600;color:#52B788;">9/10組</div>
+            </div>
+            <div style="font-size:.68rem;color:#6B7A90;">「勘」と「IQA共鳴度0.7以上」の一致率：90%</div>
+          </div>
+          <div style="background:#F5F7FA;border-radius:8px;padding:14px;">
+            <div style="font-size:.72rem;color:#1A3A5C;font-weight:600;margin-bottom:8px;">中島先生が「難しい」と予測したペア 8組</div>
+            <div style="display:flex;align-items:center;gap:8px;margin-bottom:6px;">
+              <div style="font-size:.7rem;color:#6B7A90;width:120px;">IQA共鳴度 0.4-</div>
+              <div style="flex:1;height:8px;background:#EEF3FB;border-radius:4px;overflow:hidden;"><div style="width:87%;height:100%;background:#B02020;"></div></div>
+              <div style="font-size:.72rem;font-weight:600;color:#B02020;">7/8組</div>
+            </div>
+            <div style="font-size:.68rem;color:#6B7A90;">「難しい予測」と「IQA共鳴度0.4以下」の一致率：87%</div>
+          </div>
+        </div>
+      </div>
+      <div class="card">
+        <h4>「勘をデータにする」3つのメリット</h4>
+        <div style="margin-top:10px;display:flex;flex-direction:column;gap:10px;">
+          <div style="background:#E6F7FB;border-radius:8px;padding:12px 14px;border-left:3px solid #00A8CC;">
+            <div style="font-size:.74rem;color:#007A9A;font-weight:600;margin-bottom:4px;">① 若手仲人が即日戦力化</div>
+            <p style="font-size:.72rem;color:#3A4A5C;line-height:1.7;">18年の経験がなくても、IQAスコアを参照すれば同品質のマッチングが可能。仲人の退職リスクがゼロになる。</p>
+          </div>
+          <div style="background:#EAF6EF;border-radius:8px;padding:12px 14px;border-left:3px solid #52B788;">
+            <div style="font-size:.74rem;color:#2E7A50;font-weight:600;margin-bottom:4px;">② 会員への説明責任が果たせる</div>
+            <p style="font-size:.72rem;color:#3A4A5C;line-height:1.7;">「なぜこの人を紹介したのか」を数字で説明できる。「先生が合うと思ったから」では信頼されない時代。</p>
+          </div>
+          <div style="background:#FFF8E7;border-radius:8px;padding:12px 14px;border-left:3px solid #F0A500;">
+            <div style="font-size:.74rem;color:#8A5A00;font-weight:600;margin-bottom:4px;">③ 成婚後のフォロー精度が上がる</div>
+            <p style="font-size:.72rem;color:#3A4A5C;line-height:1.7;">どこで摩擦が起きやすいかを事前に把握。入籍前のカウンセリングで「IQAの差分」をケアできる。</p>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="ibox">
+      <h4>「仲人の感覚」はIQAと同じものを見ていた</h4>
+      <p>中島先生に「なぜ合うと思ったか」を聞くと——「なんとなく会話のテンポが似てそうだから」「どちらも落ち着きを求めている感じがした」。<br>
+      これはIQA的に言えば<strong>同じ方向タイプ・近い強度</strong>のことだ。優れた仲人は無意識にIQAを使っていた。<br><br>
+      <strong>IQAは「感」を「再現性のある技術」に変える。</strong>仲人が変わっても、品質が変わらない相談所が誕生する。</p>
+    </div>
+  </div>
+</div>
+
+<!-- ===== PANE 5: AI仲人 ===== -->
+<div class="pane" id="p5">
+  <div class="ch" style="background:linear-gradient(135deg,#1A3A5C,#2a4a7c);">
+    <div class="lbl" style="color:#A8C4E0;">Chapter Ⅵ　AI NAKODO</div>
+    <h2>中島先生が退職しても、<br>中島先生の「勘」は<br>相談所に残り続ける。</h2>
+    <p style="color:#A8C4E0;">IQAで仲人の思考構造を数値化し、AIペルソナとして実装する。24時間、最も相性の良い相手を提案し続ける「AI仲人」が誕生する。</p>
+    <div class="next" style="color:#8AAABF;">可能性が見えたら → <span style="color:#A8C4E0;">次は「Ⅶ 3年後の姿」</span></div>
+  </div>
+  <div class="sec">
+    <div class="g2" style="margin-bottom:20px;">
+      <div class="card">
+        <h4>AI仲人が実現する「新しい婚活体験」</h4>
+        <div style="margin-top:10px;display:flex;flex-direction:column;gap:8px;">
+          <div style="background:#101820;border-radius:8px;padding:14px;border-top:3px solid #70c0e0;">
+            <div style="font-size:.72rem;color:#70c0e0;font-weight:600;margin-bottom:4px;">入会時：IQAインタビュー（30分）</div>
+            <div style="font-size:.72rem;color:#A8C4E0;line-height:1.7;">自然な対話からIQAベクトルを算出。会員プロフィールに「思考タイプ・共鳴候補TOP5」が即日表示される。</div>
+          </div>
+          <div style="background:#101820;border-radius:8px;padding:14px;border-top:3px solid #e0c050;">
+            <div style="font-size:.72rem;color:#e0c050;font-weight:600;margin-bottom:4px;">マッチング提案：週1回の自動レポート</div>
+            <div style="font-size:.72rem;color:#A8C4E0;line-height:1.7;">「今週の共鳴度TOP3」が自動生成。「なぜこの人を紹介するか」の理由が共鳴度データで説明される。</div>
+          </div>
+          <div style="background:#101820;border-radius:8px;padding:14px;border-top:3px solid #70b0a0;">
+            <div style="font-size:.72rem;color:#70b0a0;font-weight:600;margin-bottom:4px;">デート後：すれ違いの早期発見</div>
+            <div style="font-size:.72rem;color:#A8C4E0;line-height:1.7;">「会ってみてどうでしたか？」のフィードバックをAIが解析。「IQAの○○の差が出ています」と仲人に伝え、次のフォローを設計する。</div>
+          </div>
+        </div>
+      </div>
+      <div class="card">
+        <h4>導入した場合の試算</h4>
+        <div style="margin-top:12px;">
+          <div style="background:#F5F7FA;border-radius:8px;padding:14px;margin-bottom:10px;">
+            <div style="font-size:.68rem;color:#6B7A90;margin-bottom:8px;">現状（縁結びパートナーズ）</div>
+            <div style="display:flex;justify-content:space-between;font-size:.78rem;color:#3A4A5C;margin-bottom:4px;"><span>年間成婚件数</span><span style="font-weight:600;">12組</span></div>
+            <div style="display:flex;justify-content:space-between;font-size:.78rem;color:#3A4A5C;margin-bottom:4px;"><span>成婚率</span><span style="font-weight:600;color:#B02020;">12%</span></div>
+            <div style="display:flex;justify-content:space-between;font-size:.78rem;color:#3A4A5C;"><span>仲人1人あたり対応可能会員数</span><span style="font-weight:600;">33名</span></div>
+          </div>
+          <div style="background:#EAF6EF;border-radius:8px;padding:14px;border:1px solid #52B788;">
+            <div style="font-size:.68rem;color:#2E7A50;font-weight:600;margin-bottom:8px;">IQA導入後（試算）</div>
+            <div style="display:flex;justify-content:space-between;font-size:.78rem;color:#3A4A5C;margin-bottom:4px;"><span>年間成婚件数</span><span style="font-weight:600;color:#52B788;">30組以上</span></div>
+            <div style="display:flex;justify-content:space-between;font-size:.78rem;color:#3A4A5C;margin-bottom:4px;"><span>成婚率</span><span style="font-weight:600;color:#52B788;">30%+</span></div>
+            <div style="display:flex;justify-content:space-between;font-size:.78rem;color:#3A4A5C;"><span>仲人1人あたり対応可能会員数</span><span style="font-weight:600;color:#52B788;">100名+（AI補助）</span></div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="ibox">
+      <h4>「AI仲人」は仲人を不要にしない</h4>
+      <p>AI仲人が担うのは<strong>「データで絞り込む」</strong>部分だ。最後に「この2人を会わせよう」と決め、会員の心に寄り添うのは人間の仲人だけができる。<br>
+      IQAは仲人の「直感」を支える<strong>知の補助具</strong>だ。仲人の価値は下がらない。むしろ、感覚ではなくデータで自信を持って紹介できるようになる。<br><br>
+      <strong>「なんとなく合いそう」から「データで合う」へ。</strong>これが、次世代の婚活相談所の姿だ。</p>
+    </div>
+  </div>
+</div>
+
+<!-- ===== PANE 6: 3年後 ===== -->
+<div class="pane" id="p6">
+  <div class="ch" style="background:linear-gradient(135deg,#2E7A50,#1a5236);">
+    <div class="lbl" style="color:#A8E0C4;">Chapter Ⅶ　FUTURE</div>
+    <h2>3年後の縁結びパートナーズ——<br>「紹介してくれる相談所」から<br>「共鳴を設計する相談所」へ。</h2>
+    <p style="color:#A8E0C4;">IQAで婚活の構造を変えると、3年後に何が起きるか。これは「夢物語」ではない。今の相談所の延長線上にある、具体的な未来だ。</p>
+    <div class="next" style="color:#70A880;">未来が見えたら → <span style="color:#A8E0C4;">次は「Ⅷ 実行地図」</span></div>
+  </div>
+  <div class="sec">
+    <div style="background:#1A3A5C;border-radius:12px;padding:32px 36px;margin-bottom:20px;">
+      <div style="text-align:center;margin-bottom:24px;">
+        <div style="font-size:.68rem;color:#F0A500;letter-spacing:.2em;margin-bottom:8px;">IQAが描く、3年後の姿</div>
+        <div style="font-size:1.2rem;color:#fff;font-weight:200;">「成婚率12%の相談所」が、<span style="color:#F0A500;">業界トップクラスの成婚率を誇る相談所になっている。</span></div>
+      </div>
+      <div class="g3">
+        <div style="background:rgba(255,255,255,.05);border-radius:8px;padding:16px;">
+          <div style="font-size:.7rem;color:#00A8CC;margin-bottom:8px;padding-bottom:6px;border-bottom:1px solid rgba(255,255,255,.1);">会員体験</div>
+          <p style="font-size:.74rem;color:#D0E4F4;line-height:1.9;">入会後30分のIQAインタビューで<strong style="color:#fff;">「あなたと最も共鳴する会員TOP5」</strong>が提示される。「やっと分かってもらえた」という体験が口コミを生む。</p>
+        </div>
+        <div style="background:rgba(255,255,255,.05);border-radius:8px;padding:16px;">
+          <div style="font-size:.7rem;color:#52B788;margin-bottom:8px;padding-bottom:6px;border-bottom:1px solid rgba(255,255,255,.1);">仲人・スタッフ</div>
+          <p style="font-size:.74rem;color:#D0E4F4;line-height:1.9;"><strong style="color:#fff;">若手仲人でもベテランと同精度のマッチング</strong>ができる。「なぜこの人を紹介するのか」をデータで説明でき、会員との信頼関係が深まる。</p>
+        </div>
+        <div style="background:rgba(255,255,255,.05);border-radius:8px;padding:16px;">
+          <div style="font-size:.7rem;color:#F0A500;margin-bottom:8px;padding-bottom:6px;border-bottom:1px solid rgba(255,255,255,.1);">事業・競合優位</div>
+          <p style="font-size:.74rem;color:#D0E4F4;line-height:1.9;"><strong style="color:#fff;">「IQAマッチング」を売りに</strong>した差別化が確立。IBJプラットフォーム内でも「この相談所は違う」というブランドが浸透。成婚率が口コミで広がる。</p>
+        </div>
+      </div>
+      <div style="margin-top:20px;padding-top:16px;border-top:1px solid rgba(255,255,255,.1);text-align:center;">
+        <p style="font-size:.86rem;color:#E6F7FB;line-height:2;">「条件で選んだのに上手くいかない」——その相談が、永遠に減っていく。</p>
+      </div>
+    </div>
+    <div class="g2">
+      <div class="card">
+        <h4>IBJ・大手プラットフォームとの差別化</h4>
+        <ul>
+          <li><span class="tag tb">独自</span>条件マッチングの先を行く<strong>「思考共鳴マッチング」</strong>を提供</li>
+          <li><span class="tag tb">独自</span>全会員のIQAデータが蓄積され、紹介精度が年々向上</li>
+          <li><span class="tag tb">独自</span>成婚後も「IQAカウンセリング」で夫婦関係をサポート</li>
+          <li><span class="tag tb">独自</span>「成婚の科学」として対外発信できる実績が生まれる</li>
+        </ul>
+      </div>
+      <div class="card">
+        <h4>会員にとっての新しい価値</h4>
+        <ul>
+          <li><span class="tag tg">価値</span>「なぜ上手くいかないか」が初めて言語化される</li>
+          <li><span class="tag tg">価値</span>「自分に合う人」が感覚ではなくデータで示される</li>
+          <li><span class="tag tg">価値</span>デートの回数が減り、婚活期間が短縮される</li>
+          <li><span class="tag tg">価値</span>成婚後の「こんなはずじゃなかった」が激減する</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ===== PANE 7: ロードマップ ===== -->
+<div class="pane" id="p7">
+  <div class="ch" style="background:linear-gradient(135deg,#F0A500,#c07800);">
+    <div class="lbl" style="color:#FFF8E7;">Chapter Ⅷ　ACTION</div>
+    <h2>「知っている」から<br>「動いている」へ。</h2>
+    <p style="color:#FFF8E7;">IQAは「試してみれば分かる」ツールだ。まず10名から始める——それだけで、成婚の法則が見えてくる。</p>
+    <div class="next" style="color:#c0a050;">地図が見えたら → <span style="color:#FFF8E7;">最後は「Ⅸ あなたの相談所でも」。大切な話があります。</span></div>
+  </div>
+  <div class="sec">
+    <div style="display:flex;flex-direction:column;gap:10px;margin-bottom:20px;">
+      <div style="display:grid;grid-template-columns:100px 80px 1fr 100px;gap:0;border-radius:8px;overflow:hidden;border:1px solid #DDE3EC;">
+        <div style="background:#1A3A5C;color:#fff;padding:12px 14px;font-size:.76rem;font-weight:600;display:flex;align-items:center;">Phase 1</div>
+        <div style="background:#EEF3FB;padding:10px 12px;font-size:.72rem;color:#1A3A5C;font-weight:600;display:flex;align-items:center;border-right:1px solid #DDE3EC;">1ヶ月</div>
+        <div style="background:#F5F7FA;padding:10px 14px;font-size:.72rem;color:#2A3A4C;line-height:1.7;">新規入会者10名にIQAインタビュー実施 ／ IQAベクトル算出・共鳴マップ作成 ／ 仲人とのインタープリテーション（「これが勘と一致するか？」の検証）</div>
+        <div style="background:#EEF3FB;padding:10px 12px;font-size:.7rem;color:#1A3A5C;display:flex;align-items:center;border-left:1px solid #DDE3EC;">COMAC主導</div>
+      </div>
+      <div style="display:grid;grid-template-columns:100px 80px 1fr 100px;gap:0;border-radius:8px;overflow:hidden;border:1px solid #DDE3EC;">
+        <div style="background:#00A8CC;color:#fff;padding:12px 14px;font-size:.76rem;font-weight:600;display:flex;align-items:center;">Phase 2</div>
+        <div style="background:#E6F7FB;padding:10px 12px;font-size:.72rem;color:#007A9A;font-weight:600;display:flex;align-items:center;border-right:1px solid #DDE3EC;">2〜3ヶ月</div>
+        <div style="background:#F5F7FA;padding:10px 14px;font-size:.72rem;color:#2A3A4C;line-height:1.7;">全会員100名にIQAを拡大 ／ IQA共鳴度上位ペアから優先紹介を試行 ／ 成婚・交際継続・終了データとIQA共鳴度の相関を検証 ／ 仲人へのIQA解読トレーニング</div>
+        <div style="background:#E6F7FB;padding:10px 12px;font-size:.7rem;color:#007A9A;display:flex;align-items:center;border-left:1px solid #DDE3EC;">共同実施</div>
+      </div>
+      <div style="display:grid;grid-template-columns:100px 80px 1fr 100px;gap:0;border-radius:8px;overflow:hidden;border:1px solid #DDE3EC;">
+        <div style="background:#F0A500;color:#fff;padding:12px 14px;font-size:.76rem;font-weight:600;display:flex;align-items:center;">Phase 3</div>
+        <div style="background:#FFF8E7;padding:10px 12px;font-size:.72rem;color:#8A5A00;font-weight:600;display:flex;align-items:center;border-right:1px solid #DDE3EC;">6ヶ月〜</div>
+        <div style="background:#F5F7FA;padding:10px 14px;font-size:.72rem;color:#2A3A4C;line-height:1.7;">AI仲人システムの本格稼働 ／ 「IQAマッチング」を看板サービスとして対外発信 ／ 成婚実績をデータで可視化し、会員獲得に活用 ／ 業界内での差別化ポジションを確立</div>
+        <div style="background:#FFF8E7;padding:10px 12px;font-size:.7rem;color:#8A5A00;display:flex;align-items:center;border-left:1px solid #DDE3EC;">自走</div>
+      </div>
+    </div>
+    <div class="ibox">
+      <h4>なぜ今なのか</h4>
+      <p>IBJを含む大手プラットフォームは「条件マッチング」を極めた。次の3〜5年、差別化のフロンティアは<strong>「思考共鳴の設計」</strong>に移る。<br>
+      早く始めた相談所が、IQAデータを最も多く蓄積し、マッチング精度で圧倒的優位に立つ。<br>
+      <strong>3年後に「やればよかった」と言わないために、今日始める。</strong></p>
+    </div>
+  </div>
+</div>
+
+<!-- ===== PANE 8: CTA ===== -->
+<div class="pane" id="p8">
+  <div style="background:linear-gradient(160deg,#0d1f38,#1A3A5C,#2a0d1f);padding:52px 24px 40px;text-align:center;">
+    <div style="font-size:.65rem;color:#F0A500;letter-spacing:.25em;margin-bottom:14px;">Chapter Ⅸ　YOUR AGENCY</div>
+    <h2 style="font-size:2rem;font-weight:200;color:#fff;letter-spacing:.08em;line-height:1.5;margin-bottom:18px;">縁結びパートナーズは、架空の相談所です。<br><span style="color:#F0A500;">でも、この課題はあなたの相談所では？</span></h2>
+    <p style="font-size:.88rem;color:#A8C4E0;line-height:2;max-width:640px;margin:0 auto 28px;">「条件は合うのに成婚しない」「仲人の勘を若手に伝えられない」「成婚率が上がらない」<br>これを感じている相談所に、IQAは今すぐ使える答えを出す。</p>
+    <div style="display:flex;gap:8px;justify-content:center;flex-wrap:wrap;max-width:760px;margin:0 auto;">
+      <div style="background:rgba(240,165,0,.15);border:1px solid rgba(240,165,0,.3);border-radius:6px;padding:7px 14px;font-size:.68rem;color:#F0D080;">Ⅰ 100名を一夜で地図化</div>
+      <div style="background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.1);border-radius:6px;padding:7px 14px;font-size:.68rem;color:#A8C4E0;">Ⅱ 条件マッチングの限界を数値化</div>
+      <div style="background:rgba(46,122,80,.2);border:1px solid rgba(46,122,80,.3);border-radius:6px;padding:7px 14px;font-size:.68rem;color:#80D0A0;">Ⅲ 最速成婚ペアを名指し</div>
+      <div style="background:rgba(180,50,50,.2);border:1px solid rgba(180,50,50,.3);border-radius:6px;padding:7px 14px;font-size:.68rem;color:#FFAAAA;">Ⅳ すれ違いの原因を解明</div>
+      <div style="background:rgba(0,168,204,.1);border:1px solid rgba(0,168,204,.2);border-radius:6px;padding:7px 14px;font-size:.68rem;color:#80D0E8;">Ⅴ 仲人の勘をデータに</div>
+      <div style="background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.1);border-radius:6px;padding:7px 14px;font-size:.68rem;color:#A8C4E0;">Ⅵ AI仲人を実装</div>
+      <div style="background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.1);border-radius:6px;padding:7px 14px;font-size:.68rem;color:#A8C4E0;">Ⅶ 3年後の姿を描いた</div>
+      <div style="background:rgba(240,165,0,.1);border:1px solid rgba(240,165,0,.2);border-radius:6px;padding:7px 14px;font-size:.68rem;color:#F0D080;">Ⅷ 実行地図を渡した</div>
+    </div>
+  </div>
+
+  <div class="sec">
+    <div style="margin-bottom:28px;">
+      <div style="text-align:center;margin-bottom:20px;">
+        <div style="display:inline-block;background:#1A3A5C;color:#00A8CC;font-size:.68rem;letter-spacing:.2em;padding:6px 20px;border-radius:20px;">あなたの相談所には、いくつ当てはまりますか？</div>
+      </div>
+      <div class="g3">
+        <div style="background:#fff;border-radius:10px;border:1px solid #DDE3EC;padding:18px 20px;">
+          <div style="font-size:1.4rem;margin-bottom:8px;">💍</div>
+          <div style="font-size:.82rem;color:#1A3A5C;font-weight:600;margin-bottom:8px;line-height:1.5;">「条件は合うのに、なぜか成婚しない」ペアが続いている</div>
+          <p style="font-size:.74rem;color:#6B7A90;line-height:1.7;">年収・年齢・趣味が揃っても3回以内で終わる。「縁がなかった」で片付けているが、本当の原因が見えていない。</p>
+        </div>
+        <div style="background:#fff;border-radius:10px;border:1px solid #DDE3EC;padding:18px 20px;">
+          <div style="font-size:1.4rem;margin-bottom:8px;">👩‍💼</div>
+          <div style="font-size:.82rem;color:#1A3A5C;font-weight:600;margin-bottom:8px;line-height:1.5;">ベテラン仲人の「勘」を若手に伝えられない</div>
+          <p style="font-size:.74rem;color:#6B7A90;line-height:1.7;">10年以上のベテランが退職したら、マッチング精度が落ちる不安がある。「経験を継承」する方法がない。</p>
+        </div>
+        <div style="background:#fff;border-radius:10px;border:1px solid #DDE3EC;padding:18px 20px;">
+          <div style="font-size:1.4rem;margin-bottom:8px;">📉</div>
+          <div style="font-size:.82rem;color:#1A3A5C;font-weight:600;margin-bottom:8px;line-height:1.5;">成婚率が業界平均に届いていない</div>
+          <p style="font-size:.74rem;color:#6B7A90;line-height:1.7;">IBJや大手の比較で成婚率の数字が弱い。「どこを変えれば上がるのか」が分からない状態が続いている。</p>
+        </div>
+        <div style="background:#fff;border-radius:10px;border:1px solid #DDE3EC;padding:18px 20px;">
+          <div style="font-size:1.4rem;margin-bottom:8px;">💬</div>
+          <div style="font-size:.82rem;color:#1A3A5C;font-weight:600;margin-bottom:8px;line-height:1.5;">「なぜこの人を紹介したのか」を会員に説明できない</div>
+          <p style="font-size:.74rem;color:#6B7A90;line-height:1.7;">「先生の勘で」では信頼されない時代。根拠を持った紹介ができれば、会員満足度と継続率が上がるはず。</p>
+        </div>
+        <div style="background:#fff;border-radius:10px;border:1px solid #DDE3EC;padding:18px 20px;">
+          <div style="font-size:1.4rem;margin-bottom:8px;">🏆</div>
+          <div style="font-size:.82rem;color:#1A3A5C;font-weight:600;margin-bottom:8px;line-height:1.5;">大手との差別化ができていない</div>
+          <p style="font-size:.74rem;color:#6B7A90;line-height:1.7;">会員数では勝てない。「うちにしかない価値」が言語化できていない。IBJの中でも選ばれる理由を作りたい。</p>
+        </div>
+        <div style="background:#fff;border-radius:10px;border:1px solid #DDE3EC;padding:18px 20px;">
+          <div style="font-size:1.4rem;margin-bottom:8px;">🔬</div>
+          <div style="font-size:.82rem;color:#1A3A5C;font-weight:600;margin-bottom:8px;line-height:1.5;">「科学的な婚活」への関心が高まっている</div>
+          <p style="font-size:.74rem;color:#6B7A90;line-height:1.7;">会員がデータや根拠を求めるようになった。「なんとなく」から「なぜなら」に変わりつつある時代の流れを感じている。</p>
+        </div>
+      </div>
+    </div>
+
+    <div class="cta-box">
+      <h3>3つ以上当てはまったなら、<br><span style="color:#F0A500;">IQAは今すぐ使えます。</span></h3>
+      <p>縁結びパートナーズと同じ分析を、あなたの相談所の会員で実施できます。<br>まずは10名のパイロット実施から。成婚率への効果を3ヶ月で検証します。<br>まずは代表者との対話（無料・1時間）から始めます。</p>
+      <div style="display:flex;gap:16px;justify-content:center;flex-wrap:wrap;">
+        <div style="background:#F0A500;color:#1A3A5C;font-size:.88rem;font-weight:700;padding:14px 36px;border-radius:6px;letter-spacing:.05em;">共同研究・お問い合わせ</div>
+        <div style="background:transparent;color:#fff;font-size:.88rem;font-weight:500;padding:14px 36px;border-radius:6px;letter-spacing:.05em;border:1px solid rgba(255,255,255,.3);">デモを依頼する</div>
+      </div>
+      <div style="font-size:.72rem;color:#6B8AA8;margin-top:12px;">info@comac.jp ｜ 03-6907-0137 ｜ https://comac.jp</div>
+    </div>
+
+    <div class="quote-grid">
+      <div class="qt" style="border-left:4px solid #1A3A5C;">
+        <div class="qmark">"</div>
+        <p>「相性診断かと思ったら、<br>自分の思考のクセが<br>分かる体験だった」</p>
+        <div class="qsrc">── IQAアセスメント参加者（婚活会員・32歳女性）</div>
+      </div>
+      <div class="qt" style="border-left:4px solid #00A8CC;">
+        <div class="qmark">"</div>
+        <p>「条件じゃない、と<br>ずっと感じていた。<br>数字で証明された」</p>
+        <div class="qsrc">── 仲人（勤続12年・女性）</div>
+      </div>
+      <div class="qt" style="border-left:4px solid #C05080;">
+        <div class="qmark">"</div>
+        <p>「紹介の根拠が<br>言えるようになって、<br>会員との信頼が変わった」</p>
+        <div class="qsrc">── 代表（婚活相談所・会員80名）</div>
+      </div>
+      <div class="qt" style="border-left:4px solid #F0A500;">
+        <div class="qmark">"</div>
+        <p>「初回で合わないと<br>思っていたペアが<br>共鳴度0.86だった」</p>
+        <div class="qsrc">── 仲人（勤続3年・試用後の感想）</div>
+      </div>
+    </div>
+
+    <div style="background:#F5F7FA;border-radius:10px;padding:20px 24px;border:1px solid #DDE3EC;text-align:center;">
+      <div style="font-size:.68rem;color:#6B7A90;letter-spacing:.1em;margin-bottom:12px;">COMAC — 株式会社日本コミュニケーションアカデミー</div>
+      <div style="display:flex;gap:24px;justify-content:center;flex-wrap:wrap;font-size:.74rem;color:#3A4A5C;">
+        <span>代表取締役：河野克典</span>
+        <span>東京都豊島区雑司が谷3-7-1-1F</span>
+        <span>03-6907-0137</span>
+        <span>info@comac.jp</span>
+        <span>https://comac.jp</span>
+      </div>
+      <div style="font-size:.68rem;color:#6B7A90;margin-top:10px;">特許技術：エピソードlink®（第7620361号）｜ つながるAI®（第7755836号）｜ IQA（出願中）</div>
+    </div>
+  </div>
+</div>
+
+<div class="footer">© 株式会社日本コミュニケーションアカデミー（COMAC）　エピソードlink® つながるAI®　｜　無断転載禁止</div>
+
+<script>
+var col={"探索型":"#70c0e0","革新型":"#70c070","成長型":"#e0c050","均衡型":"#e08050","安定型":"#b06080","効率型":"#9050c0","構造型":"#5070f0","継承型":"#70b0a0"};
+
+// 男性会員データ
+var males=[
+  {n:"山下 勇",age:34,job:"中学教師",d:"探索型",th:22,r:0.74,sex:"m",note:"「なぜ？を追いかけて生きている」"},
+  {n:"田中 誠一",age:36,job:"IT企業部長",d:"構造型",th:322,r:0.82,sex:"m",note:"仕組みで考える・長期設計型"},
+  {n:"鈴木 大輔",age:31,job:"コンサルタント",d:"革新型",th:68,r:0.70,sex:"m",note:"変化を楽しむ・ゼロイチが好き"},
+  {n:"佐藤 健",age:38,job:"製造業管理職",d:"継承型",th:340,r:0.76,sex:"m",note:"守ること・積み上げることに価値"},
+  {n:"高橋 宏",age:35,job:"金融アナリスト",d:"効率型",th:248,r:0.68,sex:"m",note:"無駄が嫌い・最短ルートを常に探す"},
+  {n:"渡辺 誠",age:33,job:"公務員",d:"安定型",th:205,r:0.62,sex:"m",note:"今の幸せを守りたい・変化より安定"},
+  {n:"伊藤 翔",age:29,job:"スタートアップ",d:"革新型",th:72,r:0.78,sex:"m",note:"世界を変えたい・スピード重視"},
+  {n:"山田 洋介",age:40,job:"医師",d:"構造型",th:318,r:0.85,sex:"m",note:"システム思考・根拠を重視"},
+  {n:"中川 亮",age:32,job:"エンジニア",d:"探索型",th:18,r:0.66,sex:"m",note:"技術の探求・未知が好き"},
+  {n:"小林 誠",age:37,job:"建設会社役員",d:"継承型",th:336,r:0.72,sex:"m",note:"伝統・職人気質・丁寧さ"},
+  {n:"加藤 大",age:30,job:"マーケター",d:"成長型",th:108,r:0.64,sex:"m",note:"上昇志向・数字で成果を測る"},
+  {n:"松本 健一",age:43,job:"大学教授",d:"探索型",th:26,r:0.80,sex:"m",note:"知的好奇心の権化・問いを生きる"},
+  {n:"木村 龍",age:28,job:"デザイナー",d:"革新型",th:65,r:0.60,sex:"m",note:"美しさと新しさを追う"},
+  {n:"清水 豊",age:45,job:"中小企業経営",d:"均衡型",th:160,r:0.70,sex:"m",note:"バランスを保つ・人の話を聴く"},
+  {n:"藤田 隆",age:34,job:"理学療法士",d:"安定型",th:198,r:0.58,sex:"m",note:"人の回復をそっと支える"},
+  {n:"上田 浩",age:36,job:"税理士",d:"構造型",th:328,r:0.74,sex:"m",note:"ルールと秩序の中で安心する"},
+  {n:"森田 誠",age:31,job:"農業（就農2年）",d:"継承型",th:344,r:0.68,sex:"m",note:"土地・自然・先人の知恵を敬う"},
+  {n:"石田 浩二",age:39,job:"NPO代表",d:"均衡型",th:155,r:0.66,sex:"m",note:"つながりを大切に・誰も排除しない"},
+  {n:"早川 信",age:27,job:"大学院生",d:"探索型",th:14,r:0.72,sex:"m",note:"まだ分からないことが好き"},
+  {n:"桑田 誠",age:42,job:"外資コンサル",d:"効率型",th:252,r:0.76,sex:"m"},
+];
+
+// 女性会員データ
+var females=[
+  {n:"中村 あかり",age:31,job:"研究補助",d:"探索型",th:30,r:0.80,sex:"f",note:"「知らないことが好き。学ぶことが喜び」"},
+  {n:"佐藤 えりか",age:34,job:"デザイナー",d:"探索型",th:15,r:0.78,sex:"f",note:"直感で動く・今この瞬間を大切に"},
+  {n:"鈴木 麻衣",age:29,job:"看護師",d:"安定型",th:210,r:0.74,sex:"f",note:"人に寄り添う・変わらない愛情"},
+  {n:"田中 えみ",age:33,job:"公立学校教師",d:"均衡型",th:162,r:0.68,sex:"f",note:"誰もが居心地よくある場を作る"},
+  {n:"高橋 なな",age:35,job:"ITスタートアップ",d:"革新型",th:62,r:0.75,sex:"f",note:"世界を変えることを本気で考えている"},
+  {n:"伊藤 さくら",age:28,job:"製菓職人",d:"継承型",th:338,r:0.72,sex:"f",note:"手仕事・受け継ぐことへの誇り"},
+  {n:"渡辺 ゆき",age:36,job:"医師（内科）",d:"構造型",th:315,r:0.82,sex:"f",note:"論理的・証拠に基づく判断"},
+  {n:"山田 みか",age:31,job:"コンサル",d:"成長型",th:112,r:0.66,sex:"f",note:"常に次のステージを目指す"},
+  {n:"中島 りな",age:37,job:"弁護士",d:"構造型",th:325,r:0.80,sex:"f",note:"ルールで社会を守る人"},
+  {n:"小川 ひな",age:30,job:"保育士",d:"安定型",th:202,r:0.70,sex:"f",note:"子供の笑顔が全て・穏やかな日常"},
+  {n:"加藤 みゆき",age:32,job:"研究者（植物学）",d:"探索型",th:20,r:0.76,sex:"f",note:"観察することが喜び・細部に宿る美"},
+  {n:"松田 さおり",age:38,job:"ファッションPR",d:"革新型",th:70,r:0.64,sex:"f",note:"新しいものに飛びつく・変化が好き"},
+  {n:"木村 あい",age:26,job:"社会人1年目・金融",d:"効率型",th:245,r:0.56,sex:"f",note:"目標を決めたら最短で行く"},
+  {n:"清水 なつ",age:40,job:"中学校校長",d:"均衡型",th:158,r:0.74,sex:"f",note:"全員が輝けるよう整える"},
+  {n:"藤本 かな",age:33,job:"農家（家業継承）",d:"継承型",th:342,r:0.78,sex:"f",note:"土地と共に生きる・先祖への敬意"},
+  {n:"上野 ちか",age:29,job:"NPO職員",d:"均衡型",th:165,r:0.62,sex:"f",note:"誰かのために動ける喜び"},
+  {n:"森 ゆりこ",age:34,job:"税理士事務所",d:"構造型",th:320,r:0.70,sex:"f",note:"正確さと誠実さを軸に生きる"},
+  {n:"石川 まな",age:31,job:"薬剤師",d:"安定型",th:208,r:0.66,sex:"f",note:"毎日の丁寧さが積み重なる"},
+  {n:"早坂 れいか",age:27,job:"大学院生（教育学）",d:"探索型",th:25,r:0.70,sex:"f",note:"問いを持ち続ける人になりたい"},
+  {n:"桜井 あや",age:43,job:"経営者（飲食）",d:"成長型",th:105,r:0.68,sex:"f",note:"諦めない・挑戦が生き甲斐"},
+];
+
+var members=males.concat(females);
+
+// IQA共鳴度計算
+function iqa_dist(a,b){
+  var ra=(a.th-90)*Math.PI/180,rb=(b.th-90)*Math.PI/180;
+  var ax=a.r*Math.cos(ra),ay=a.r*Math.sin(ra);
+  var bx=b.r*Math.cos(rb),by=b.r*Math.sin(rb);
+  var d=Math.sqrt((ax-bx)*(ax-bx)+(ay-by)*(ay-by));
+  return d;
+}
+
+// 全ペア計算
+var allPairs=[];
+males.forEach(function(m){
+  females.forEach(function(f){
+    var d=iqa_dist(m,f);
+    allPairs.push({m:m,f:f,dist:d});
+  });
+});
+var maxD=Math.max.apply(null,allPairs.map(function(p){return p.dist;}));
+allPairs.forEach(function(p){p.res=parseFloat((1-p.dist/maxD).toFixed(2));});
+allPairs.sort(function(a,b){return b.res-a.res;});
+
+// Tab & Arc
+function show(i){
+  for(var j=0;j<9;j++){
+    var t=document.getElementById('t'+j),p=document.getElementById('p'+j),ad=document.getElementById('ad'+j);
+    if(t)t.classList.toggle('on',i===j);
+    if(p)p.classList.toggle('on',i===j);
+    if(ad){
+      if(j===i){ad.style.transform='scale(1.25)';ad.style.boxShadow='0 0 10px rgba(0,168,204,.5)';}
+      else{ad.style.transform='scale(1)';ad.style.boxShadow='none';}
+    }
+  }
+}
+
+// Canvas
+var cv=document.getElementById('cv');
+var ctx=cv.getContext('2d');
+var CX=250,CY=250,MR=200;
+function toXY(th,r){var rad=(th-90)*Math.PI/180;return[CX+r*MR*Math.cos(rad),CY+r*MR*Math.sin(rad)];}
+(function(){
+  ctx.clearRect(0,0,500,500);
+  [.25,.5,.75,1].forEach(function(r){
+    ctx.beginPath();ctx.arc(CX,CY,r*MR,0,Math.PI*2);
+    ctx.strokeStyle=r===1?'rgba(0,168,204,.35)':'rgba(0,168,204,.12)';ctx.lineWidth=r===1?1.2:.8;ctx.stroke();
+  });
+  var dirs=["探索型","革新型","成長型","均衡型","安定型","効率型","構造型","継承型"];
+  var angs=[22.5,67.5,112.5,157.5,202.5,247.5,292.5,337.5];
+  dirs.forEach(function(d,i){
+    var rad=(angs[i]-90)*Math.PI/180;
+    ctx.beginPath();ctx.moveTo(CX,CY);ctx.lineTo(CX+(MR+4)*Math.cos(rad),CY+(MR+4)*Math.sin(rad));
+    ctx.strokeStyle='rgba(0,168,204,.2)';ctx.lineWidth=.8;ctx.stroke();
+    var lx=CX+(MR+22)*Math.cos(rad),ly=CY+(MR+22)*Math.sin(rad);
+    ctx.fillStyle=col[d];ctx.font='bold 10px Helvetica Neue';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(d,lx,ly);
+  });
+
+  // 上位ペアに線を引く
+  allPairs.slice(0,5).forEach(function(p){
+    var mxy=toXY(p.m.th,p.m.r),fxy=toXY(p.f.th,p.f.r);
+    ctx.beginPath();ctx.moveTo(mxy[0],mxy[1]);ctx.lineTo(fxy[0],fxy[1]);
+    ctx.strokeStyle='rgba(240,165,0,.25)';ctx.lineWidth=1.5;ctx.setLineDash([3,4]);ctx.stroke();ctx.setLineDash([]);
+  });
+
+  members.forEach(function(e){
+    var xy=toXY(e.th,e.r),x=xy[0],y=xy[1],sz=4+e.r*7,c=col[e.d]||'#888';
+    ctx.beginPath();ctx.arc(x,y,sz,0,Math.PI*2);
+    if(e.sex==='m'){ctx.fillStyle='rgba(58,90,140,.7)';ctx.strokeStyle='#3A5A8C';ctx.lineWidth=1.5;}
+    else{ctx.fillStyle='rgba(192,80,128,.7)';ctx.strokeStyle='#C05080';ctx.lineWidth=1.5;}
+    ctx.fill();ctx.stroke();
+    e._x=x;e._y=y;e._sz=sz;
+  });
+})();
+
+cv.addEventListener('mousemove',function(ev){
+  var rect=cv.getBoundingClientRect(),mx=ev.clientX-rect.left,my=ev.clientY-rect.top;
+  var tip=document.getElementById('tip'),hit=null;
+  members.forEach(function(e){var dx=e._x-mx,dy=e._y-my;if(Math.sqrt(dx*dx+dy*dy)<(e._sz||6)+5)hit=e;});
+  if(hit){
+    var sexLabel=hit.sex==='m'?'<span style="color:#80A8E0">男性</span>':'<span style="color:#E080A8">女性</span>';
+    var bestMatch=hit.sex==='m'
+      ? allPairs.filter(function(p){return p.m===hit;}).sort(function(a,b){return b.res-a.res;})[0]
+      : allPairs.filter(function(p){return p.f===hit;}).sort(function(a,b){return b.res-a.res;})[0];
+    var matchName=hit.sex==='m'?bestMatch.f.n:bestMatch.m.n;
+    tip.innerHTML='<strong style="color:#c0c0ff">'+hit.n+'</strong>（'+hit.age+'歳）<br>'+hit.job+'<br>'+sexLabel+' · <span style="color:'+col[hit.d]+'">'+hit.d+'</span> ('+hit.r+')<br>共鳴TOP候補: <strong style="color:#F0A500">'+matchName+'</strong> ('+bestMatch.res+')';
+    tip.style.left=(ev.clientX+16)+'px';tip.style.top=(ev.clientY-10)+'px';tip.style.opacity=1;
+  }else{tip.style.opacity=0;}
+});
+cv.addEventListener('mouseleave',function(){document.getElementById('tip').style.opacity=0;});
+
+// PANE2: Best pairs
+var bp=document.getElementById('bestpairs');
+allPairs.slice(0,5).forEach(function(p,i){
+  var c=p.res>=0.85?'#52B788':p.res>=0.75?'#F0A500':'#6B7A90';
+  bp.innerHTML+='<div class="pair-row" style="border-left:3px solid '+c+';">'
+    +'<div style="font-size:.68rem;color:#6B8AA8;width:20px;">'+(i+1)+'</div>'
+    +'<div class="pair-m">'+p.m.n+'<span style="font-weight:400;color:#6B8AA8;font-size:.66rem;"> ('+p.m.age+'・<span style="color:'+col[p.m.d]+'">'+p.m.d+'</span>)</span></div>'
+    +'<div class="pair-arrow">⇆</div>'
+    +'<div class="pair-f">'+p.f.n+'<span style="font-weight:400;color:#6B8AA8;font-size:.66rem;"> ('+p.f.age+'・<span style="color:'+col[p.f.d]+'">'+p.f.d+'</span>)</span></div>'
+    +'<div class="pair-score" style="color:'+c+'">'+p.res+'</div>'
+    +'</div>';
+});
+
+// PANE2: Resonance list
+var rl=document.getElementById('resonancelist');
+var examples=[
+  {label:'共鳴度 0.9+',pct:87,color:'#52B788',note:'会話が止まらない。初回で「この人だ」'},
+  {label:'共鳴度 0.7〜0.89',pct:65,color:'#00A8CC',note:'自然に話せる。交際継続率が高い'},
+  {label:'共鳴度 0.5〜0.69',pct:40,color:'#F0A500',note:'努力で続く。でも「疲れる」感覚が残る'},
+  {label:'共鳴度 0.5未満',pct:12,color:'#B02020',note:'「好きだけど…」で終わる確率が高い'},
+];
+examples.forEach(function(e){
+  rl.innerHTML+='<div><div style="display:flex;justify-content:space-between;margin-bottom:3px;"><span style="font-size:.7rem;color:'+e.color+';font-weight:600;">'+e.label+'</span><span style="font-size:.72rem;font-weight:700;color:'+e.color+';">成婚率'+e.pct+'%</span></div>'
+    +'<div style="height:7px;background:#EEF3FB;border-radius:4px;overflow:hidden;margin-bottom:3px;"><div style="width:'+e.pct+'%;height:100%;background:'+e.color+';border-radius:4px;"></div></div>'
+    +'<div style="font-size:.66rem;color:#6B7A90;margin-bottom:8px;">'+e.note+'</div></div>';
+});
+
+// PANE3: Worst pairs
+var wp=document.getElementById('worstpairs');
+allPairs.slice(-5).reverse().forEach(function(p,i){
+  wp.innerHTML+='<div style="background:#FDF0EE;border-radius:6px;padding:10px 12px;margin-bottom:6px;">'
+    +'<div style="display:flex;align-items:center;gap:8px;margin-bottom:4px;">'
+    +'<span style="font-size:.76rem;color:#3A5A8C;font-weight:600;">'+p.m.n+'</span>'
+    +'<span style="font-size:.7rem;color:#3A4A5C;">（'+p.m.d+'）</span>'
+    +'<span style="color:#B02020;font-size:.8rem;margin:0 4px;">✕</span>'
+    +'<span style="font-size:.76rem;color:#C05080;font-weight:600;">'+p.f.n+'</span>'
+    +'<span style="font-size:.7rem;color:#3A4A5C;">（'+p.f.d+'）</span>'
+    +'<span style="font-size:.82rem;font-weight:700;color:#B02020;margin-left:auto;">'+p.res+'</span>'
+    +'</div>'
+    +'<div style="font-size:.68rem;color:#8A3030;">思考距離：'+p.m.d+'×'+p.f.d+' — 方向が大きく異なるペア</div>'
+    +'</div>';
+});
+</script>
+</body>
+</html>

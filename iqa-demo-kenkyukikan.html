@@ -1,0 +1,864 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>IQA分析デモ — 研究機関・知財共創活用版 | COMAC</title>
+<style>
+/* COMAC カラーパレット
+   NAVY  #1A3A5C
+   CYAN  #00A8CC
+   GOLD  #F0A500
+   INK   #1E2A3A
+   LGRAY #F5F7FA
+   MGRAY #EEF3FB
+*/
+*{margin:0;padding:0;box-sizing:border-box;}
+body{background:#FAFCFF;color:#1E2A3A;font-family:'Helvetica Neue',Arial,'Hiragino Kaku Gothic ProN',sans-serif;min-height:100vh;}
+
+.service-banner{background:#1A3A5C;padding:10px 24px;display:flex;align-items:center;justify-content:space-between;gap:16px;}
+.service-banner .brand{font-size:.75rem;color:#A8C4E0;letter-spacing:.15em;}
+.service-banner .badge{background:#F0A500;color:#1A3A5C;font-size:.65rem;font-weight:700;padding:4px 12px;border-radius:20px;letter-spacing:.1em;white-space:nowrap;}
+
+.prologue{background:linear-gradient(160deg,#1A3A5C 0%,#1e4a70 60%,#143050 100%);padding:52px 24px 40px;text-align:center;}
+.prologue h1{font-size:1.75rem;font-weight:200;color:#fff;letter-spacing:.1em;line-height:1.6;margin-bottom:16px;}
+.prologue .sub{font-size:.85rem;color:#C8DDEF;line-height:2;max-width:680px;margin:0 auto 28px;}
+.prologue .stats{display:flex;gap:0;justify-content:center;max-width:640px;margin:0 auto;}
+.stat-item{flex:1;padding:0 16px;border-right:1px solid rgba(255,255,255,.15);text-align:center;}
+.stat-item:last-child{border:none;}
+.stat-num{font-size:2rem;font-weight:200;color:#F0A500;margin-bottom:4px;}
+.stat-label{font-size:.62rem;color:#8AAABF;line-height:1.5;}
+
+.company-profile{background:#fff;border-bottom:2px solid #00A8CC;padding:16px 24px;}
+.cp-inner{max-width:960px;margin:0 auto;display:flex;align-items:center;gap:24px;flex-wrap:wrap;}
+.cp-logo{width:56px;height:56px;background:#1A3A5C;border-radius:8px;display:flex;align-items:center;justify-content:center;flex-shrink:0;}
+.cp-logo span{font-size:.48rem;color:#A8C4E0;text-align:center;line-height:1.4;}
+.cp-info{flex:1;}
+.cp-name{font-size:1rem;font-weight:600;color:#1A3A5C;}
+.cp-meta{font-size:.72rem;color:#6B7A90;margin-top:3px;}
+.cp-tags{display:flex;gap:6px;flex-wrap:wrap;margin-top:6px;}
+.cp-tag{font-size:.62rem;padding:2px 8px;border-radius:10px;background:#EEF3FB;color:#3A7BD5;}
+.cp-tag.r{background:#FDF0EE;color:#B02020;}
+.cp-note{font-size:.72rem;color:#6B7A90;background:#FFF8E7;border:1px solid #F0D080;border-radius:6px;padding:8px 12px;text-align:center;}
+
+.arc-wrap{background:#1A3A5C;padding:14px 24px 10px;}
+.arc-inner{max-width:960px;margin:0 auto;display:flex;align-items:center;}
+.arc-step{cursor:pointer;display:flex;flex-direction:column;align-items:center;min-width:72px;padding:4px;}
+.arc-dot{width:26px;height:26px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:.6rem;font-weight:700;margin-bottom:3px;transition:.2s;}
+.arc-lbl{font-size:.55rem;text-align:center;line-height:1.3;}
+.arc-line{flex:1;height:1px;background:rgba(255,255,255,.15);margin-bottom:16px;}
+
+.tabs{display:flex;justify-content:center;gap:4px;padding:10px 16px 0;flex-wrap:wrap;background:#F5F7FA;border-bottom:2px solid #00A8CC;}
+.tab{padding:7px 13px;border-radius:4px 4px 0 0;cursor:pointer;font-size:.74rem;background:#EEF3FB;color:#6B7A90;border:1px solid #DDE3EC;border-bottom:none;transition:.2s;user-select:none;white-space:nowrap;}
+.tab.on{background:#fff;color:#00A8CC;border-color:#00A8CC;font-weight:600;}
+.tab.final{background:#FFF8E7;color:#8A5A00;border-color:#F0A500;font-weight:700;}
+.tab.final.on{background:#FFF8E7;}
+
+.pane{display:none;}.pane.on{display:block;}
+.sec{max-width:960px;margin:0 auto;padding:28px 20px 44px;}
+.g2{display:grid;grid-template-columns:1fr 1fr;gap:16px;}
+.g3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:16px;}
+
+/* チャプターヘッド */
+.ch{padding:36px 24px 28px;text-align:center;}
+.ch-navy{background:linear-gradient(135deg,#1A3A5C,#1e4a70);}
+.ch-cyan{background:linear-gradient(135deg,#00688A,#00A8CC);}
+.ch-alert{background:linear-gradient(135deg,#8A2020,#B03030);}
+.ch-purple{background:linear-gradient(135deg,#3A1A6C,#5A3A9C);}
+.ch-teal{background:linear-gradient(135deg,#1A5C4C,#2E8B57);}
+.ch-gold{background:linear-gradient(135deg,#8A5A00,#C08000);}
+.ch .lbl{font-size:.65rem;letter-spacing:.2em;margin-bottom:10px;}
+.ch h2{font-size:1.7rem;font-weight:200;color:#fff;letter-spacing:.08em;line-height:1.5;margin-bottom:12px;}
+.ch p{font-size:.82rem;line-height:1.9;max-width:600px;margin:0 auto;}
+.ch .next{margin-top:12px;font-size:.7rem;}
+
+/* カード */
+.card{background:#fff;border-radius:8px;padding:18px 20px;border:1px solid #DDE3EC;}
+.card h4{font-size:.7rem;color:#6B7A90;letter-spacing:.1em;margin-bottom:10px;border-left:3px solid #00A8CC;padding-left:8px;}
+.card p{font-size:.78rem;color:#3A4A5C;line-height:1.8;margin-top:8px;}
+.card ul{margin-top:10px;padding:0;list-style:none;}
+.card li{font-size:.78rem;color:#3A4A5C;padding:6px 0;border-bottom:1px solid #EEF3FB;line-height:1.5;}
+.card li:last-child{border:none;}
+.tag{font-size:.62rem;padding:2px 7px;border-radius:4px;margin-right:4px;display:inline-block;}
+.tb{background:#EEF3FB;color:#3A7BD5;}.tg{background:#EAF6EF;color:#2E8B57;}
+.tr{background:#FDF0EE;color:#B02020;}.ty{background:#FFF8E7;color:#8A5A00;}
+.tp{background:#F0EAF8;color:#6030A0;}
+
+/* インフォボックス */
+.ibox{background:#E6F7FB;border-left:4px solid #00A8CC;border-radius:0 8px 8px 0;padding:18px 22px;border:1px solid #BDE6F4;border-left-width:4px;}
+.ibox h4{font-size:.7rem;color:#1A3A5C;letter-spacing:.1em;margin-bottom:8px;font-weight:600;}
+.ibox p{font-size:.8rem;color:#2A3A4C;line-height:1.9;}
+.ibox strong{color:#1A3A5C;}
+
+.gbox{background:#FFF8E7;border-left:4px solid #F0A500;border-radius:0 8px 8px 0;padding:18px 22px;border:1px solid #F0D080;border-left-width:4px;}
+.gbox h4{font-size:.7rem;color:#8A5A00;letter-spacing:.1em;margin-bottom:8px;font-weight:600;}
+.gbox p{font-size:.8rem;color:#3A2A00;line-height:1.9;}
+
+/* 対話ログ */
+.qbox{background:#F0EAF8;border-radius:8px;padding:16px 20px;border:1px solid #C8B0E8;margin-bottom:10px;}
+.qbox .qlabel{font-size:.64rem;color:#6030A0;letter-spacing:.15em;margin-bottom:8px;font-weight:600;}
+.qbox p{font-size:.82rem;color:#2A1A4C;line-height:1.9;font-style:italic;}
+.qbox.ai{background:#E6F7FB;border-color:#A0D8EC;}
+.qbox.ai .qlabel{color:#005A7A;}
+.qbox.ai p{color:#002A3C;}
+.qbox .qsrc{font-size:.68rem;color:#6030A0;margin-top:8px;}
+.qbox.ai .qsrc{color:#005A7A;}
+
+/* ステップ */
+.step{display:grid;grid-template-columns:100px 80px 1fr 100px;gap:0;border-radius:8px;overflow:hidden;border:1px solid #DDE3EC;margin-bottom:10px;}
+.step-label{padding:12px 14px;font-size:.76rem;font-weight:600;display:flex;align-items:center;color:#fff;}
+.step-period{background:#EEF3FB;padding:10px 12px;font-size:.72rem;color:#1A3A5C;font-weight:600;display:flex;align-items:center;border-right:1px solid #DDE3EC;}
+.step-body{background:#F5F7FA;padding:10px 14px;font-size:.72rem;color:#2A3A4C;line-height:1.7;}
+.step-who{background:#EEF3FB;padding:10px 12px;font-size:.7rem;color:#1A3A5C;display:flex;align-items:center;border-left:1px solid #DDE3EC;}
+
+/* 引用 */
+.qt{background:#F5F7FA;border-radius:10px;padding:20px 22px;position:relative;border:1px solid #DDE3EC;}
+.qt .qmark{font-size:2.4rem;color:#DDE3EC;position:absolute;top:8px;right:14px;line-height:1;}
+.qt p{font-size:.84rem;color:#1E2A3A;line-height:2;font-style:italic;}
+.qt .qsrc{font-size:.7rem;color:#6B7A90;margin-top:10px;padding-top:8px;border-top:1px solid #DDE3EC;}
+
+/* CTA */
+.cta-box{background:#1A3A5C;border-radius:14px;padding:40px;text-align:center;margin-bottom:32px;}
+.cta-box h3{font-size:1.5rem;font-weight:200;color:#fff;margin-bottom:16px;line-height:1.6;}
+.cta-box p{font-size:.85rem;color:#C8DDEF;line-height:1.9;max-width:560px;margin:0 auto 24px;}
+.btn-gold{background:#F0A500;color:#1A3A5C;font-size:.88rem;font-weight:700;padding:14px 36px;border-radius:6px;letter-spacing:.05em;display:inline-block;}
+.btn-outline{background:transparent;color:#fff;font-size:.88rem;padding:14px 36px;border-radius:6px;border:1px solid rgba(255,255,255,.4);display:inline-block;}
+
+/* バーグラフ */
+.bar-row{display:flex;align-items:center;gap:10px;margin-bottom:8px;}
+.bar-lbl{font-size:.72rem;color:#6B7A90;width:80px;flex-shrink:0;}
+.bar-bg{flex:1;height:20px;background:#EEF3FB;border-radius:4px;overflow:hidden;}
+.bar-fill{height:100%;border-radius:4px;display:flex;align-items:center;padding-left:8px;}
+.bar-fill span{font-size:.7rem;color:#fff;font-weight:600;}
+.bar-note{font-size:.68rem;color:#6B7A90;width:100px;}
+
+/* 共鳴マトリクス */
+.res-row{background:#F5F7FA;border-radius:8px;padding:12px 14px;border:1px solid #DDE3EC;border-left:3px solid #00A8CC;margin-bottom:8px;}
+.res-row.hi{border-left-color:#2E8B57;background:#EAF6EF;}
+.res-row.mid{border-left-color:#F0A500;background:#FFF8E7;}
+
+#tip{position:fixed;background:#1A3A5C;border:1px solid #00A8CC;border-radius:6px;padding:10px 14px;font-size:.76rem;pointer-events:none;opacity:0;transition:opacity .12s;z-index:999;max-width:260px;line-height:1.7;color:#E6F7FB;}
+
+canvas{display:block;border-radius:8px;}
+
+.footer{text-align:center;padding:20px;font-size:.68rem;color:#6B7A90;border-top:2px solid #00A8CC;letter-spacing:.08em;}
+
+/* ===== モバイル・レスポンシブ対応 ===== */
+@media (max-width: 640px) {
+  .service-banner{flex-direction:column;gap:6px;padding:8px 16px;text-align:center;}
+  .prologue{padding:32px 16px 28px;}
+  .prologue h1{font-size:1.2rem;}
+  .prologue .sub{font-size:.78rem;}
+  .prologue .stats{flex-wrap:wrap;}
+  .stat-item{flex:1 1 45%;border-right:none;border-bottom:1px solid rgba(255,255,255,.1);padding:8px 6px;}
+  .stat-item:last-child{border-bottom:none;}
+  .company-profile{padding:12px 14px;}
+  .cp-inner{flex-direction:column;gap:12px;}
+  .arc-wrap{overflow-x:auto;-webkit-overflow-scrolling:touch;}
+  .arc-inner{min-width:580px;}
+  .tabs{overflow-x:auto;flex-wrap:nowrap;justify-content:flex-start;-webkit-overflow-scrolling:touch;padding:8px 8px 0;}
+  .tab{white-space:nowrap;font-size:.68rem;padding:6px 9px;}
+  .sec{padding:18px 12px 32px;}
+  .ch{padding:24px 16px 20px;}
+  .ch h2{font-size:1.2rem;}
+  .g2,.g3,.quote-grid{grid-template-columns:1fr;}
+  canvas{max-width:100%;height:auto !important;width:100% !important;}
+  .step{grid-template-columns:1fr;border-radius:0;}
+  .step-label{border-radius:6px 6px 0 0;padding:8px 12px;}
+  .step-period{border-right:none;border-bottom:1px solid #DDE3EC;}
+  .step-who{border-left:none;border-top:1px solid #DDE3EC;}
+  .cta-box{padding:24px 16px;}
+  .cta-box h3{font-size:1.1rem;}
+  .btn-gold,.btn-outline{padding:11px 20px;font-size:.8rem;}
+  #tip{display:none;}
+}
+@media (min-width:641px) and (max-width:900px){
+  .g3{grid-template-columns:1fr 1fr;}
+  .arc-wrap{overflow-x:auto;-webkit-overflow-scrolling:touch;}
+  .arc-inner{min-width:580px;}
+}
+</style>
+</head>
+<body>
+
+<div class="service-banner">
+  <span class="brand">COMAC — インテグラル量子アセス（IQA）デモ資料｜研究機関・知財共創活用版</span>
+  <span class="badge">Confidential · 2026</span>
+</div>
+
+<div class="prologue">
+  <div style="font-size:.65rem;color:#F0A500;letter-spacing:.25em;margin-bottom:14px;">CASE STUDY — 北辰量子情報研究所（架空）</div>
+  <h1>「その教授が退官した日、<br>研究室の30年が消えた。」<br><span style="color:#F0A500;">IQA×AI空間で、それが変わる。</span></h1>
+  <p class="sub">研究者20名のIQAをAIが解析。退官した教授のペルソナがAI空間で現役研究者と対話し、新しい知財が生まれた。</p>
+  <div class="stats">
+    <div class="stat-item"><div class="stat-num">18</div><div class="stat-label">解析した<br>研究者数</div></div>
+    <div class="stat-item"><div class="stat-num">∞</div><div class="stat-label">退官後も<br>問い続けられる年数</div></div>
+    <div class="stat-item"><div class="stat-num">3</div><div class="stat-label">AI空間で共鳴した<br>異分野連結数</div></div>
+    <div class="stat-item"><div class="stat-num">特許</div><div class="stat-label">AI研究室から<br>生まれた知財</div></div>
+  </div>
+</div>
+
+<div class="company-profile">
+  <div class="cp-inner">
+    <div class="cp-logo"><span>北辰量子<br>情報研究所</span></div>
+    <div class="cp-info">
+      <div class="cp-name">北辰量子情報研究所（架空の研究機関）</div>
+      <div class="cp-meta">設立1994年（32年目）｜国立大学附属研究所｜研究者18名｜年間出願件数8件（ピーク時22件）</div>
+      <div class="cp-tags">
+        <span class="cp-tag">量子情報科学</span>
+        <span class="cp-tag">光量子デバイス</span>
+        <span class="cp-tag">機械学習×量子</span>
+        <span class="cp-tag r">過去5年で主任研究者3名が退官・逝去</span>
+        <span class="cp-tag r">出願件数がピーク比72%減</span>
+      </div>
+    </div>
+    <div class="cp-note">※実在の機関・個人ではありません。<br>研究継承課題のシミュレーション事例です。</div>
+  </div>
+</div>
+
+<!-- アーク -->
+<div class="arc-wrap">
+  <div class="arc-inner">
+    <div class="arc-step" onclick="show(0)"><div class="arc-dot" id="ad0" style="background:#F0A500;color:#1A3A5C;">Ⅰ</div><div class="arc-lbl" style="color:#F0A500;">研究者<br>の地図</div></div>
+    <div class="arc-line"></div>
+    <div class="arc-step" onclick="show(1)"><div class="arc-dot" id="ad1" style="background:rgba(255,255,255,.15);color:#A8C4E0;">Ⅱ</div><div class="arc-lbl" style="color:#6B8AA8;">退官と<br>同時に消える</div></div>
+    <div class="arc-line"></div>
+    <div class="arc-step" onclick="show(2)"><div class="arc-dot" id="ad2" style="background:rgba(255,255,255,.15);color:#A8C4E0;">Ⅲ</div><div class="arc-lbl" style="color:#6B8AA8;">AI研究室<br>の誕生</div></div>
+    <div class="arc-line"></div>
+    <div class="arc-step" onclick="show(3)"><div class="arc-dot" id="ad3" style="background:rgba(180,50,50,.7);color:#FFC0C0;">Ⅳ</div><div class="arc-lbl" style="color:#c09090;">知財の<br>空白</div></div>
+    <div class="arc-line"></div>
+    <div class="arc-step" onclick="show(4)"><div class="arc-dot" id="ad4" style="background:rgba(80,40,140,.6);color:#C8A8FF;">Ⅴ</div><div class="arc-lbl" style="color:#9070C0;">異分野<br>共鳴</div></div>
+    <div class="arc-line"></div>
+    <div class="arc-step" onclick="show(5)"><div class="arc-dot" id="ad5" style="background:rgba(0,120,160,.5);color:#A0D8F0;">Ⅵ</div><div class="arc-lbl" style="color:#6AAABF;">量子×IQA<br>実装</div></div>
+    <div class="arc-line"></div>
+    <div class="arc-step" onclick="show(6)"><div class="arc-dot" id="ad6" style="background:rgba(255,255,255,.15);color:#A8C4E0;">Ⅶ</div><div class="arc-lbl" style="color:#6B8AA8;">10年後<br>の研究機関</div></div>
+    <div class="arc-line"></div>
+    <div class="arc-step" onclick="show(7)"><div class="arc-dot" id="ad7" style="background:rgba(240,165,0,.4);color:#FFD060;">Ⅷ</div><div class="arc-lbl" style="color:#c0a050;">実行<br>地図</div></div>
+    <div class="arc-line"></div>
+    <div class="arc-step" onclick="show(8)"><div class="arc-dot" id="ad8" style="background:#F0A500;color:#1A3A5C;">Ⅸ</div><div class="arc-lbl" style="color:#F0A500;">共同研究<br>のお誘い</div></div>
+  </div>
+</div>
+
+<div class="tabs">
+  <div class="tab on" id="t0" onclick="show(0)">Ⅰ 研究者の地図</div>
+  <div class="tab" id="t1" onclick="show(1)">Ⅱ 退官と同時に消える</div>
+  <div class="tab" id="t2" onclick="show(2)">Ⅲ AI研究室の誕生</div>
+  <div class="tab" id="t3" onclick="show(3)">Ⅳ 知財の空白</div>
+  <div class="tab" id="t4" onclick="show(4)">Ⅴ 異分野共鳴</div>
+  <div class="tab" id="t5" onclick="show(5)">Ⅵ 量子×IQA実装</div>
+  <div class="tab" id="t6" onclick="show(6)">Ⅶ 10年後の姿</div>
+  <div class="tab" id="t7" onclick="show(7)">Ⅷ 実行地図</div>
+  <div class="tab final" id="t8" onclick="show(8)">Ⅸ 共同研究のお誘い</div>
+</div>
+<div id="tip"></div>
+
+<!-- PANE 0 -->
+<div class="pane on" id="p0">
+  <div class="ch ch-navy">
+    <div class="lbl" style="color:#00A8CC;">Chapter Ⅰ　OPENING</div>
+    <h2>今日、はじめて<br>研究室の「思考の宇宙」が見えた。</h2>
+    <p style="color:#C8DDEF;">18名の研究者の語りをAIが解析。思考の方向・強度・共鳴関係が一枚の図になった。点をホバーすると研究者の専門・IQAタイプ・特記事項が表示される。</p>
+    <div class="next" style="color:#8AAABF;">→ <span style="color:#A8C4E0;">次は「Ⅱ 退官と同時に消えるもの」</span></div>
+  </div>
+  <div style="display:flex;justify-content:center;gap:32px;flex-wrap:wrap;padding:28px 20px 20px;background:#F5F7FA;">
+    <div><canvas id="cv" width="480" height="480"></canvas></div>
+    <div style="width:200px;padding-top:8px;">
+      <div style="font-size:.7rem;color:#6B7A90;letter-spacing:.1em;margin-bottom:10px;border-left:3px solid #00A8CC;padding-left:8px;">IQA 方向タイプ</div>
+      <div id="legend_items"></div>
+      <div style="border-top:1px solid #DDE3EC;padding-top:12px;margin-top:12px;">
+        <div style="font-size:.7rem;color:#6B7A90;margin-bottom:8px;border-left:3px solid #F0A500;padding-left:8px;">研究者の種別</div>
+        <div style="display:flex;align-items:center;gap:8px;margin-bottom:5px;font-size:.7rem;color:#3A4A5C;"><div style="width:12px;height:12px;border-radius:50%;background:#A0C8F0;border:1.5px solid #1A3A5C;flex-shrink:0;"></div>現役研究者</div>
+        <div style="display:flex;align-items:center;gap:8px;margin-bottom:5px;font-size:.7rem;color:#3A4A5C;"><div style="width:12px;height:12px;border-radius:50%;background:#FFEE80;border:2px dashed #C08000;flex-shrink:0;"></div>退官・故人（AIペルソナ化）</div>
+        <div style="font-size:.65rem;color:#6B7A90;margin-top:6px;">大きさ = IQA強度（研究の深さ）</div>
+      </div>
+    </div>
+  </div>
+  <div class="sec" style="padding-top:8px;">
+    <div class="ibox" style="margin-bottom:20px;">
+      <h4>IQA（インテグラル量子アセス）— 研究機関への応用</h4>
+      <p><strong>何を測るのか：</strong>30〜60分の対話から研究者の思考の方向・強度・発想パターンを数値化。論文や業績には映らない「その人の研究直感」を計測する。<br>
+      <strong>AI空間に何が生まれるのか：</strong>IQAデータ＋研究語り録音を実装したAIペルソナが「その人ならどう考えるか」を現役研究者に返し続ける。退官・故人後も問い続けられる。<br>
+      <strong>知財にどう繋がるのか：</strong>異なるIQAタイプの研究者ペルソナがAI空間で対話することで、単一専門家では生まれない「異分野連結型」の発明コンセプトが創出される。</p>
+    </div>
+    <div class="g3">
+      <div class="card"><h4>探索型（未知への問い）</h4><p>仮説が先、データはあと。「なぜこの現象が起きるのか」という問いを止められない研究者。山田隆夫教授がこのタイプ（r=0.92）。</p></div>
+      <div class="card"><h4>構造型（理論の体系化）</h4><p>数学的厳密性と整合性を妥協しない。西村恵子教授（r=0.85）が量子誤り訂正の理論基盤を30年かけて構築した。</p></div>
+      <div class="card"><h4>均衡型（異分野の橋渡し）</h4><p>材料科学×光量子回路のように、異なる専門領域を接続する研究者。組織の知財創出の「触媒」になるタイプ。</p></div>
+    </div>
+  </div>
+</div>
+
+<!-- PANE 1 -->
+<div class="pane" id="p1">
+  <div class="ch ch-navy">
+    <div class="lbl" style="color:#00A8CC;">Chapter Ⅱ　DISAPPEARANCE</div>
+    <h2>退官届の翌日、<br>研究室から「その人の直感」が<br><span style="color:#F0A500;">完全に消えた。</span></h2>
+    <p style="color:#C8DDEF;">論文は残る。データも残る。しかし「なぜこの実験設計にしたのか」——その思考の軌跡は、語らない限り一切記録されない。</p>
+    <div class="next" style="color:#8AAABF;">→ <span style="color:#A8C4E0;">次は「Ⅲ AI研究室の誕生」</span></div>
+  </div>
+  <div class="sec">
+    <div class="g2" style="margin-bottom:20px;">
+      <div class="card" style="border-top:3px solid #B02020;">
+        <h4 style="border-color:#B02020;color:#B02020;">北辰量子情報研究所の喪失タイムライン</h4>
+        <div style="margin-top:12px;display:flex;flex-direction:column;gap:10px;">
+          <div style="background:#FDF0EE;border-radius:6px;padding:12px 14px;">
+            <div style="font-size:.74rem;color:#B02020;font-weight:600;margin-bottom:4px;">山田 隆夫 名誉教授（享年71歳・2021年逝去）</div>
+            <p style="font-size:.72rem;color:#3A4A5C;line-height:1.7;">IQA：<strong>探索型</strong>（r=0.92）。量子エンタングルメント研究の先駆者。逝去と同時に年間出願件数が22件→8件に激減。「先生の勘がないと発明にならない」とチームが証言。</p>
+          </div>
+          <div style="background:#FDF0EE;border-radius:6px;padding:12px 14px;">
+            <div style="font-size:.74rem;color:#B02020;font-weight:600;margin-bottom:4px;">西村 恵子 教授（65歳・2023年退官）</div>
+            <p style="font-size:.72rem;color:#3A4A5C;line-height:1.7;">IQA：<strong>構造型</strong>（r=0.85）。量子誤り訂正の理論的権威。退官後、若手研究者3名が「理論的根拠の確認先がなくなった」として転職。論文投稿数が半減。</p>
+          </div>
+          <div class="ibox" style="margin:0;border-radius:6px;border:1px solid #BDE6F4;border-left-width:4px;">
+            <h4>IQAが示す解決策</h4>
+            <p>退官・逝去<strong>前</strong>に30〜60分のIQAインタビューを実施し、AIペルソナとして実装。「山田先生ならこの実験結果をどう解釈するか」を現役研究者が問い続けられる。</p>
+          </div>
+        </div>
+      </div>
+      <div class="card">
+        <h4>研究機関が失い続けているもの</h4>
+        <div style="margin-top:10px;display:flex;flex-direction:column;gap:8px;">
+          <div style="background:#F5F7FA;border-radius:6px;padding:12px;border-left:3px solid #B02020;">
+            <div style="font-size:.72rem;color:#B02020;font-weight:600;margin-bottom:3px;">実験設計の直感（論文に書かれない）</div>
+            <p style="font-size:.7rem;color:#3A4A5C;line-height:1.6;">「なぜこのパラメータにしたのか」「どの失敗から何を学んだのか」——これらは対話でしか引き出せない。</p>
+          </div>
+          <div style="background:#FFF8E7;border-radius:6px;padding:12px;border-left:3px solid #F0A500;">
+            <div style="font-size:.72rem;color:#8A5A00;font-weight:600;margin-bottom:3px;">発明の勘所（特許に書かれない）</div>
+            <p style="font-size:.7rem;color:#3A4A5C;line-height:1.6;">出願された発明の背後にある「なぜこれが新規性を持つと判断したか」という審美眼は、人にしか宿らない。</p>
+          </div>
+          <div style="background:#F0EAF8;border-radius:6px;padding:12px;border-left:3px solid #6030A0;">
+            <div style="font-size:.72rem;color:#6030A0;font-weight:600;margin-bottom:3px;">異分野連結の嗅覚（教科書に書かれない）</div>
+            <p style="font-size:.7rem;color:#3A4A5C;line-height:1.6;">「この材料科学の知見は量子デバイスに使える」という跳躍的発想は、豊富な経験の蓄積から生まれる。</p>
+          </div>
+        </div>
+        <div style="margin-top:12px;background:#1A3A5C;border-radius:6px;padding:10px 12px;text-align:center;">
+          <p style="font-size:.78rem;color:#E6F7FB;line-height:1.7;">これらはすべて、IQAインタビューで<strong style="color:#F0A500;">構造化・数値化・実装可能</strong>にできる。</p>
+        </div>
+      </div>
+    </div>
+    <div class="ibox">
+      <h4>「論文を読めば分かる」は間違いだ</h4>
+      <p>研究者の真の知恵は、論文の<strong>行間</strong>にある。失敗した実験の記録は公表されない。「この仮説はなぜ棄却したか」は書かれない。IQAが収集するのは<strong>「語り」</strong>だ。30〜60分の自然な対話の中で、思考パターン・判断基準・発想の癖が数値として浮かび上がる。退官・逝去後では手遅れになる。<strong>今、在籍している間に記録する</strong>ことが唯一の方法だ。</p>
+    </div>
+  </div>
+</div>
+
+<!-- PANE 2 -->
+<div class="pane" id="p2">
+  <div class="ch ch-cyan">
+    <div class="lbl" style="color:#E6F7FB;">Chapter Ⅲ　AI LABORATORY</div>
+    <h2>山田先生は逝去した。<br>しかし今日も、<br><span style="color:#F0A500;">AI空間の山田先生が若手に問いを返している。</span></h2>
+    <p style="color:#E6F7FB;">IQA×Claude Codeで実装されたAI研究者ペルソナ。「先生ならどう考えるか」を、いつでも・何度でも問い続けられる空間が誕生した。</p>
+    <div class="next" style="color:#C0E8F4;">→ <span style="color:#E6F7FB;">次は「Ⅳ 知財の空白」</span></div>
+  </div>
+  <div class="sec">
+    <div style="background:#fff;border-radius:12px;padding:28px 32px;margin-bottom:20px;border:1px solid #DDE3EC;border-top:3px solid #00A8CC;">
+      <div style="text-align:center;margin-bottom:20px;">
+        <div style="font-size:.68rem;color:#1A3A5C;letter-spacing:.2em;margin-bottom:8px;font-weight:600;">AI研究室 — 実際の対話ログ（再現）</div>
+        <div style="font-size:.96rem;color:#1A3A5C;font-weight:200;">退官した教授のAIペルソナが、若手研究者の問いに答え続ける。</div>
+      </div>
+      <div class="qbox">
+        <div class="qlabel">若手研究者 田中（27歳）からの問い</div>
+        <p>「量子もつれの生成効率が理論値の68%で頭打ちです。この実験設計のどこを疑うべきでしょうか」</p>
+      </div>
+      <div class="qbox ai">
+        <div class="qlabel">AI山田先生ペルソナ（IQA：探索型 r=0.92）からの応答</div>
+        <p>「68%というのは興味深い閾値だ。私が1998年に同じ壁にぶつかったとき、問題はレーザーの位相安定性ではなく、<strong>測定タイミングのジッターが思考の外にあった</strong>。まず環境振動の周波数スペクトルを確認してみなさい。そして——なぜ68%がそんなに気になるのかを自分に問うてみることも重要だ」</p>
+        <div class="qsrc">— 山田 隆夫 IQAペルソナ（研究者語り・IQAベクトルから生成）</div>
+      </div>
+      <div class="qbox">
+        <div class="qlabel">田中の振り返り</div>
+        <p>「先生に聞いたことで、測定系を疑う視点が生まれた。この問いの構造は、先生が生前に教えてくれた『答えの前に問いを疑え』というスタイルそのものだった。」</p>
+      </div>
+    </div>
+    <div class="g2" style="margin-bottom:20px;">
+      <div class="card">
+        <h4>AI研究室を構成する3層</h4>
+        <div style="margin-top:10px;display:flex;flex-direction:column;gap:8px;">
+          <div style="background:#F0EAF8;border-radius:8px;padding:12px 14px;border-top:3px solid #6030A0;">
+            <div style="font-size:.72rem;color:#6030A0;font-weight:600;margin-bottom:4px;">Layer 1：IQAベクトル（思考の方向・強度）</div>
+            <p style="font-size:.7rem;color:#3A4A5C;line-height:1.6;">AQAL4象限×8方向で数値化した思考構造。「その人ならどう問うか」の根幹となる。</p>
+          </div>
+          <div style="background:#E6F7FB;border-radius:8px;padding:12px 14px;border-top:3px solid #00A8CC;">
+            <div style="font-size:.72rem;color:#00688A;font-weight:600;margin-bottom:4px;">Layer 2：研究語り録音（エピソード記憶）</div>
+            <p style="font-size:.7rem;color:#3A4A5C;line-height:1.6;">実験の失敗談・発明の瞬間・判断の根拠を語ったインタビュー音声。AIの「文脈記憶」として実装。</p>
+          </div>
+          <div style="background:#FFF8E7;border-radius:8px;padding:12px 14px;border-top:3px solid #F0A500;">
+            <div style="font-size:.72rem;color:#8A5A00;font-weight:600;margin-bottom:4px;">Layer 3：論文・特許テキスト（知識ベース）</div>
+            <p style="font-size:.7rem;color:#3A4A5C;line-height:1.6;">公開された研究成果。IQAフィルターを通すことで「なぜそう書いたか」まで解釈できる。</p>
+          </div>
+        </div>
+      </div>
+      <div class="card">
+        <h4>複数ペルソナが「AI研究室」として協働</h4>
+        <div style="background:#EEF3FB;border-radius:8px;padding:14px;margin-top:8px;margin-bottom:10px;">
+          <div style="font-size:.72rem;color:#1A3A5C;font-weight:600;margin-bottom:8px;">AI山田先生（探索型）× AI西村先生（構造型）の対話</div>
+          <p style="font-size:.72rem;color:#3A4A5C;line-height:1.7;">「この現象を面白いと思う」（探索型の直感）と「この現象の数学的必然性はこうだ」（構造型の論証）が組み合わさり、<strong>「論文化できる仮説」が自動生成される。</strong></p>
+        </div>
+        <p style="font-size:.72rem;color:#3A4A5C;line-height:1.8;">これは単なるチャットボットではない。<strong>異なるIQAベクトルを持つ複数ペルソナが「思考実験」として対話する空間</strong>だ。異分野研究者が時空を超えて議論できる。</p>
+      </div>
+    </div>
+    <div class="gbox">
+      <h4>「デジタルツイン研究者」の実現</h4>
+      <p>SFの話ではない。IQA×Claude Codeで、<strong>今日から始められる</strong>仕組みだ。必要なのは30〜60分のインタビューと、過去の研究語り録音。それだけで「その人の思考様式」がAI空間に実装される。退官予定の教授が今いるなら——<strong>今が最後のチャンスだ。</strong></p>
+    </div>
+  </div>
+</div>
+
+<!-- PANE 3 -->
+<div class="pane" id="p3">
+  <div class="ch ch-alert">
+    <div class="lbl" style="color:#FFCCCC;">Chapter Ⅳ　PATENT VOID</div>
+    <h2>「あの先生がいれば<br>特許になっていた」——<br><span style="font-size:1.3rem;">その発明は、今も眠っている。</span></h2>
+    <p style="color:#FFDDDD;">退官後に激減した出願件数の背後には、「発明の目利き」を失った組織の迷走がある。IQAはその目利きをAI空間に復元する。</p>
+    <div class="next" style="color:#FFBBBB;">→ <span style="color:#FFDDDD;">次は「Ⅴ 異分野共鳴」</span></div>
+  </div>
+  <div class="sec">
+    <div class="g2" style="margin-bottom:20px;">
+      <div class="card" style="border-top:3px solid #B02020;">
+        <h4 style="color:#B02020;border-color:#B02020;">知財出願数の崩壊タイムライン</h4>
+        <div style="margin-top:12px;display:flex;flex-direction:column;gap:8px;">
+          <div class="bar-row"><div class="bar-lbl">2018年</div><div class="bar-bg"><div class="bar-fill" style="width:100%;background:#1A3A5C;"><span>22件</span></div></div><div class="bar-note" style="color:#1A3A5C;">山田先生在籍中</div></div>
+          <div class="bar-row"><div class="bar-lbl">2021年</div><div class="bar-bg"><div class="bar-fill" style="width:59%;background:#F0A500;"><span>13件</span></div></div><div class="bar-note" style="color:#8A5A00;">山田先生逝去</div></div>
+          <div class="bar-row"><div class="bar-lbl">2023年</div><div class="bar-bg"><div class="bar-fill" style="width:41%;background:#e08050;"><span>9件</span></div></div><div class="bar-note" style="color:#804020;">西村先生退官</div></div>
+          <div class="bar-row"><div class="bar-lbl">2025年</div><div class="bar-bg"><div class="bar-fill" style="width:27%;background:#B02020;"><span>6件</span></div></div><div class="bar-note" style="color:#B02020;">現在（▲72%）</div></div>
+        </div>
+        <p style="margin-top:12px;font-size:.72rem;color:#6B7A90;background:#FDF0EE;padding:8px;border-radius:4px;">失われたのは研究予算でも人員でもなく、「発明の目利き」だ。</p>
+      </div>
+      <div class="card">
+        <h4>IQAが復元する「発明の目利き」</h4>
+        <div style="margin-top:10px;display:flex;flex-direction:column;gap:8px;">
+          <div style="background:#F0EAF8;border-radius:6px;padding:12px;border-left:3px solid #6030A0;">
+            <div style="font-size:.72rem;color:#6030A0;font-weight:600;margin-bottom:3px;">① 「これは出願できる」の判断を復元</div>
+            <p style="font-size:.7rem;color:#3A4A5C;line-height:1.6;">山田先生ペルソナに実験結果を提示すると「この技術的アイデアの新規性はここにある」という視点が返ってくる。若手研究者の発明発掘力が数倍に。</p>
+          </div>
+          <div style="background:#EEF3FB;border-radius:6px;padding:12px;border-left:3px solid #3A7BD5;">
+            <div style="font-size:.72rem;color:#3A7BD5;font-weight:600;margin-bottom:3px;">② クレーム設計の思考を継承</div>
+            <p style="font-size:.7rem;color:#3A4A5C;line-height:1.6;">「どこを権利範囲にすべきか」という戦略的直感は、経験の蓄積でしか生まれない。AIペルソナがその判断プロセスを再現する。</p>
+          </div>
+          <div style="background:#E6F7FB;border-radius:6px;padding:12px;border-left:3px solid #00A8CC;">
+            <div style="font-size:.72rem;color:#00688A;font-weight:600;margin-bottom:3px;">③ 競合特許の読み解き方を伝承</div>
+            <p style="font-size:.7rem;color:#3A4A5C;line-height:1.6;">「この競合特許の盲点はどこか」を見つける目——それが組織に残り続ける。</p>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="ibox">
+      <h4>特許は「発明」ではなく「発明を見つける目」で決まる</h4>
+      <p>IQAが実装する山田先生ペルソナは、若手研究者の報告を聞いて「それは面白い、なぜそうなった？」と問い返す。その問いの中に、<strong>発明の芽がある。</strong>Claude Codeを用いた特許作成支援システムと組み合わせることで、発明発掘→クレーム設計→出願→権利化までを一貫して支援できる。</p>
+    </div>
+  </div>
+</div>
+
+<!-- PANE 4 -->
+<div class="pane" id="p4">
+  <div class="ch ch-purple">
+    <div class="lbl" style="color:#D0C0FF;">Chapter Ⅴ　CROSS-DOMAIN RESONANCE</div>
+    <h2>量子物理学者と<br>コミュニケーション研究者が<br><span style="color:#F0A500;">AI空間で出会った。</span></h2>
+    <p style="color:#E0D8FF;">IQAは「思考の共鳴」を測る。分野が違っても、思考の方向が一致する研究者同士は、予期しない知的連結を生む。これが「イノベーションの正体」だ。</p>
+    <div class="next" style="color:#B090E0;">→ <span style="color:#E0D8FF;">次は「Ⅵ 量子×IQA実装」</span></div>
+  </div>
+  <div class="sec">
+    <div style="background:#fff;border-radius:12px;padding:24px 28px;margin-bottom:20px;border:1px solid #DDE3EC;border-top:3px solid #6030A0;">
+      <div style="text-align:center;margin-bottom:16px;">
+        <div style="font-size:.68rem;color:#6030A0;letter-spacing:.2em;margin-bottom:6px;font-weight:600;">異分野共鳴マトリクス — IQAが発見した「意外な連結」</div>
+        <div style="font-size:.9rem;color:#1A3A5C;font-weight:200;">同じIQA方向を持つ研究者は、分野が違っても「同じ問い」を立てる。</div>
+      </div>
+      <div id="resonance_matrix"></div>
+    </div>
+    <div class="g2" style="margin-bottom:20px;">
+      <div class="card">
+        <h4>最も意外な共鳴事例：量子×行動科学</h4>
+        <div style="background:#EEF3FB;border-radius:8px;padding:14px;margin-top:8px;">
+          <div style="display:grid;grid-template-columns:1fr auto 1fr;gap:8px;align-items:center;margin-bottom:12px;">
+            <div style="background:#F0EAF8;border-radius:6px;padding:10px;text-align:center;border:1px solid #C8B0E8;">
+              <div style="font-size:.7rem;color:#6030A0;font-weight:600;margin-bottom:4px;">古賀 研一 教授</div>
+              <div style="font-size:.66rem;color:#6B7A90;line-height:1.6;">量子光学専門<br>IQA：探索型 r=0.80</div>
+            </div>
+            <div style="text-align:center;color:#F0A500;font-size:1.4rem;">⟷</div>
+            <div style="background:#E6F7FB;border-radius:6px;padding:10px;text-align:center;border:1px solid #A0D8EC;">
+              <div style="font-size:.7rem;color:#00688A;font-weight:600;margin-bottom:4px;">河野 克典 教授</div>
+              <div style="font-size:.66rem;color:#6B7A90;line-height:1.6;">組織コミュニケーション<br>IQA：探索型 r=0.85</div>
+            </div>
+          </div>
+          <div style="background:#FFF8E7;border-radius:6px;padding:12px;text-align:center;border:1px solid #F0D080;">
+            <div style="font-size:.68rem;color:#8A5A00;margin-bottom:6px;">共鳴度：0.89 — AI空間での対話から生まれた発想</div>
+            <p style="font-size:.76rem;color:#3A2A00;line-height:1.8;font-style:italic;">「量子もつれの非局所相関は、組織内の暗黙知伝達と同型の数学的構造を持つのではないか」</p>
+            <div style="font-size:.68rem;color:#8A5A00;margin-top:8px;">→ 共同研究プロポーザル作成中。出願候補3件が浮上。</div>
+          </div>
+        </div>
+      </div>
+      <div class="card">
+        <h4>IQAが設計する「知の三角共鳴」</h4>
+        <div style="background:#F5F7FA;border-radius:8px;padding:14px;margin-top:8px;">
+          <div style="font-size:.72rem;color:#1A3A5C;font-weight:600;margin-bottom:10px;">3つの異なるIQAタイプが組み合わさると…</div>
+          <div style="display:flex;flex-direction:column;gap:8px;">
+            <div style="display:flex;gap:8px;align-items:flex-start;background:#E6F7FB;border-radius:6px;padding:10px;"><div style="font-size:.72rem;color:#00688A;font-weight:600;width:56px;flex-shrink:0;">探索型</div><div style="font-size:.72rem;color:#3A4A5C;line-height:1.6;">「なぜ？」という問いを立て、誰も気づかない実験の種を見つける</div></div>
+            <div style="display:flex;gap:8px;align-items:flex-start;background:#F0EAF8;border-radius:6px;padding:10px;"><div style="font-size:.72rem;color:#6030A0;font-weight:600;width:56px;flex-shrink:0;">構造型</div><div style="font-size:.72rem;color:#3A4A5C;line-height:1.6;">「どう理論化できるか」を設計し、数学的根拠を与える</div></div>
+            <div style="display:flex;gap:8px;align-items:flex-start;background:#FFF8E7;border-radius:6px;padding:10px;"><div style="font-size:.72rem;color:#8A5A00;font-weight:600;width:56px;flex-shrink:0;">成長型</div><div style="font-size:.72rem;color:#3A4A5C;line-height:1.6;">「どう実装・出願できるか」を推進し、知財にまで持ち込む</div></div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="ibox">
+      <h4>「イノベーション」の正体はIQA共鳴だった</h4>
+      <p>どの研究者とどの研究者が出会えば思考の火花が散るか——IQAは事前に予測する。AI空間はその「出会いの場」を時空を超えて提供する。<strong>故人の教授と現役の若手が、今日も議論している。</strong></p>
+    </div>
+  </div>
+</div>
+
+<!-- PANE 5 -->
+<div class="pane" id="p5">
+  <div class="ch ch-navy">
+    <div class="lbl" style="color:#A8C4E0;">Chapter Ⅵ　QUANTUM × IQA</div>
+    <h2>光量子コンピュータ開発の現場に、<br>IQAは何をもたらすか。</h2>
+    <p style="color:#C8DDEF;">量子計算・光量子デバイス・誤り訂正——いずれも「人の知恵の連鎖」なしに前進しない領域だ。IQAはその知恵の連鎖を、退官・異動・離脱に影響されない恒久的なインフラにする。</p>
+    <div class="next" style="color:#8AAABF;">→ <span style="color:#A8C4E0;">次は「Ⅶ 10年後の研究機関」</span></div>
+  </div>
+  <div class="sec">
+    <div class="g2" style="margin-bottom:20px;">
+      <div class="card">
+        <h4>量子研究機関が直面する固有の課題</h4>
+        <div style="margin-top:10px;display:flex;flex-direction:column;gap:8px;">
+          <div style="background:#F0EAF8;border-radius:6px;padding:12px;border-left:3px solid #6030A0;">
+            <div style="font-size:.72rem;color:#6030A0;font-weight:600;margin-bottom:3px;">研究者の希少性</div>
+            <p style="font-size:.7rem;color:#3A4A5C;line-height:1.6;">光量子デバイスを深く理解する研究者は国内に数十名。一人の離脱が研究の方向性を変えかねない。</p>
+          </div>
+          <div style="background:#EEF3FB;border-radius:6px;padding:12px;border-left:3px solid #3A7BD5;">
+            <div style="font-size:.72rem;color:#3A7BD5;font-weight:600;margin-bottom:3px;">暗黙知の密度が極めて高い</div>
+            <p style="font-size:.7rem;color:#3A4A5C;line-height:1.6;">実験の「勘」は論文に書けない。位相制御・スクイージング・もつれ生成の微調整は、語りの中にしか存在しない。</p>
+          </div>
+          <div style="background:#E6F7FB;border-radius:6px;padding:12px;border-left:3px solid #00A8CC;">
+            <div style="font-size:.72rem;color:#00688A;font-weight:600;margin-bottom:3px;">知財競争のスピードが速い</div>
+            <p style="font-size:.7rem;color:#3A4A5C;line-height:1.6;">Google・IBM・IonQ社が毎月特許を積み上げる競争環境で、「先生の勘がないと出願できない」という状態は致命的。</p>
+          </div>
+        </div>
+      </div>
+      <div class="card">
+        <h4>IQA×Claude Codeが提供する知財共創システム</h4>
+        <div style="margin-top:10px;display:flex;flex-direction:column;gap:8px;">
+          <div style="background:#F0EAF8;border-radius:8px;padding:12px 14px;border-top:3px solid #6030A0;">
+            <div style="font-size:.72rem;color:#6030A0;font-weight:600;margin-bottom:3px;">STEP 1：研究者IQAの収集（1〜2ヶ月）</div>
+            <p style="font-size:.7rem;color:#3A4A5C;line-height:1.5;">現役・退官予定の研究者全員にインタビュー。IQAベクトル＋研究語り録音を収集。</p>
+          </div>
+          <div style="background:#E6F7FB;border-radius:8px;padding:12px 14px;border-top:3px solid #00A8CC;">
+            <div style="font-size:.72rem;color:#00688A;font-weight:600;margin-bottom:3px;">STEP 2：AI研究室の構築（2〜3ヶ月）</div>
+            <p style="font-size:.7rem;color:#3A4A5C;line-height:1.5;">Claude Codeにより研究者ペルソナを実装。研究室のナレッジベースと統合し「問い→応答」サイクルを稼働。</p>
+          </div>
+          <div style="background:#FFF8E7;border-radius:8px;padding:12px 14px;border-top:3px solid #F0A500;">
+            <div style="font-size:.72rem;color:#8A5A00;font-weight:600;margin-bottom:3px;">STEP 3：知財パイプラインとの統合（3〜6ヶ月）</div>
+            <p style="font-size:.7rem;color:#3A4A5C;line-height:1.5;">特許作成支援システムと連結。「AI研究室での対話」→「発明コンセプト抽出」→「クレーム草案」→「出願」まで一貫して支援。</p>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div style="background:#EEF3FB;border-radius:12px;padding:24px;margin-bottom:20px;border:1px solid #C8D8EC;">
+      <div style="font-size:.68rem;color:#1A3A5C;letter-spacing:.15em;text-align:center;margin-bottom:16px;font-weight:600;">COMACが持つ知財共創の強み</div>
+      <div class="g3">
+        <div style="text-align:center;padding:16px;background:#fff;border-radius:8px;border:1px solid #DDE3EC;">
+          <div style="font-size:1.6rem;font-weight:200;color:#1A3A5C;margin-bottom:6px;">130件+</div>
+          <div style="font-size:.72rem;color:#6B7A90;line-height:1.6;">国内登録特許数<br>（代表・河野克典）</div>
+        </div>
+        <div style="text-align:center;padding:16px;background:#fff;border-radius:8px;border:1px solid #DDE3EC;">
+          <div style="font-size:1.6rem;font-weight:200;color:#00A8CC;margin-bottom:6px;">量子×AI</div>
+          <div style="font-size:.72rem;color:#6B7A90;line-height:1.6;">研究領域<br>（量子科学×生成AI）</div>
+        </div>
+        <div style="text-align:center;padding:16px;background:#fff;border-radius:8px;border:1px solid #DDE3EC;">
+          <div style="font-size:1.6rem;font-weight:200;color:#F0A500;margin-bottom:6px;">横浜国大</div>
+          <div style="font-size:.72rem;color:#6B7A90;line-height:1.6;">客員教授<br>（現職・研究活動継続中）</div>
+        </div>
+      </div>
+    </div>
+    <div class="ibox">
+      <h4>「知財戦略」は「人の知恵の設計」だ</h4>
+      <p>知財部門の立ち上げで最も重要なのは弁理士でも法律知識でもない。<strong>「何が発明になるか」を見抜く研究直感</strong>と、「どう権利化すれば事業で使えるか」という戦略眼だ。COMACは、量子科学・組織コミュニケーション・特許戦略の三つを同時に扱える、<strong>世界でほぼ唯一のプレイヤー</strong>として共同研究に参画できる。</p>
+    </div>
+  </div>
+</div>
+
+<!-- PANE 6 -->
+<div class="pane" id="p6">
+  <div class="ch ch-teal">
+    <div class="lbl" style="color:#C8F0E0;">Chapter Ⅶ　FUTURE</div>
+    <h2>10年後の研究機関——<br>「人に依存する研究室」から<br>「知の継承インフラを持つ機関」へ。</h2>
+    <p style="color:#C8F0E0;">IQAで研究機関の知的構造を変えると、10年後に何が起きるか。「理想論」ではなく今の研究室の延長線上にある、具体的な未来だ。</p>
+    <div class="next" style="color:#90D0B0;">→ <span style="color:#C8F0E0;">次は「Ⅷ 実行地図」</span></div>
+  </div>
+  <div class="sec">
+    <div style="background:#1A3A5C;border-radius:12px;padding:32px 36px;margin-bottom:20px;">
+      <div style="text-align:center;margin-bottom:24px;">
+        <div style="font-size:.68rem;color:#F0A500;letter-spacing:.2em;margin-bottom:8px;">IQAが描く、10年後の姿</div>
+        <div style="font-size:1.1rem;color:#fff;font-weight:200;">「先生が去ったら終わり」という言葉が、<span style="color:#F0A500;">研究機関から消えている。</span></div>
+      </div>
+      <div class="g3">
+        <div style="background:rgba(255,255,255,.08);border-radius:8px;padding:16px;border-top:3px solid #00A8CC;">
+          <div style="font-size:.7rem;color:#A8C4E0;margin-bottom:8px;padding-bottom:6px;border-bottom:1px solid rgba(255,255,255,.1);">知の継承</div>
+          <p style="font-size:.73rem;color:#C8DDEF;line-height:1.9;">過去30年の主任研究者全員のIQAペルソナが実装され、若手が「先生に聞ける」環境が恒久的に維持されている。</p>
+        </div>
+        <div style="background:rgba(255,255,255,.08);border-radius:8px;padding:16px;border-top:3px solid #F0A500;">
+          <div style="font-size:.7rem;color:#F0C050;margin-bottom:8px;padding-bottom:6px;border-bottom:1px solid rgba(255,255,255,.1);">知財創出</div>
+          <p style="font-size:.73rem;color:#C8DDEF;line-height:1.9;">AI研究室からの出願件数がピーク時を超えた。異分野連結型の発明が増え、「誰も取れていなかった権利」を先取りしている。</p>
+        </div>
+        <div style="background:rgba(255,255,255,.08);border-radius:8px;padding:16px;border-top:3px solid #52B788;">
+          <div style="font-size:.7rem;color:#90D8B8;margin-bottom:8px;padding-bottom:6px;border-bottom:1px solid rgba(255,255,255,.1);">産学連携</div>
+          <p style="font-size:.73rem;color:#C8DDEF;line-height:1.9;">「AI研究室」を介した共同研究が複数の企業と進行。企業の研究者がAI空間の先生と対話し、共同発明が生まれている。</p>
+        </div>
+      </div>
+    </div>
+    <div class="g2">
+      <div class="card">
+        <h4>グローバル競争での優位</h4>
+        <ul>
+          <li><span class="tag tp">知財</span>Google・IBMが先行する量子特許競争で「人の知恵インフラ」が差別化軸になる</li>
+          <li><span class="tag tb">連携</span>産学連携の質が「デジタルツイン研究者」で劇的に深まる</li>
+          <li><span class="tag tg">育成</span>若手研究者が退官した先生の「直感」に24時間アクセスできる環境</li>
+        </ul>
+      </div>
+      <div class="card">
+        <h4>研究機関が得る新しい競争優位</h4>
+        <ul>
+          <li><span class="tag tg">継承</span>主任研究者の退官・逝去が研究の停滞を引き起こさない</li>
+          <li><span class="tag tg">創造</span>AI空間の三角共鳴から「一人では到達できない発明」が生まれる</li>
+          <li><span class="tag tg">評価</span>「知の継承インフラ」を持つ機関として国際的評価が高まる</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- PANE 7 -->
+<div class="pane" id="p7">
+  <div class="ch ch-gold">
+    <div class="lbl" style="color:#FFF8E7;">Chapter Ⅷ　ACTION</div>
+    <h2>まず1名から始める。<br>それだけで、30年の知恵が<br>組織に残り始める。</h2>
+    <p style="color:#FFF8E7;">IQAインタビューは30〜60分。退官予定の先生が今いるなら——今が最後のチャンスだ。</p>
+    <div class="next" style="color:#E0C860;">→ <span style="color:#FFF8E7;">最後は「Ⅸ 共同研究のお誘い」</span></div>
+  </div>
+  <div class="sec">
+    <div style="margin-bottom:20px;">
+      <div class="step"><div class="step-label" style="background:#1A3A5C;">Phase 1</div><div class="step-period">1〜2ヶ月</div><div class="step-body">退官予定・重要研究者のIQAインタビュー実施（優先順位TOP3から）／IQAベクトル算出・研究語り構造化／研究者同士の共鳴マップ作成／「失われるリスクが最大の知恵」の特定</div><div class="step-who">COMAC主導</div></div>
+      <div class="step"><div class="step-label" style="background:#6030A0;">Phase 2</div><div class="step-period" style="background:#F0EAF8;color:#6030A0;">3〜4ヶ月</div><div class="step-body">AIペルソナ実装（Claude Code）／研究室ナレッジベースとの統合／若手研究者3〜5名による試用開始／AI研究室内での異分野共鳴スキャン実施／知財候補コンセプトの初期抽出</div><div class="step-who" style="background:#F0EAF8;color:#6030A0;">共同実施</div></div>
+      <div class="step"><div class="step-label" style="background:#F0A500;">Phase 3</div><div class="step-period" style="background:#FFF8E7;color:#8A5A00;">6ヶ月〜</div><div class="step-body">全研究者への拡大／特許作成支援システムとの統合／産学連携企業との「AI研究室共同利用」モデル構築／共同発明・共同出願の実施／「知の継承インフラ」として機関内定着</div><div class="step-who" style="background:#FFF8E7;color:#8A5A00;">自走</div></div>
+    </div>
+    <div class="gbox">
+      <h4>退官予定の先生がいるなら——今が最後のチャンス</h4>
+      <p>IQAインタビューは30〜60分。それだけで30年の研究直感が組織の資産になる。退官後では、語りを引き出す機会が永遠に失われる。逝去後では、二度と戻らない。<strong>「いつかやろう」が最も高くつく意思決定だ。</strong></p>
+    </div>
+  </div>
+</div>
+
+<!-- PANE 8 -->
+<div class="pane" id="p8">
+  <div class="prologue">
+    <div style="font-size:.65rem;color:#F0A500;letter-spacing:.25em;margin-bottom:14px;">Chapter Ⅸ　INVITATION</div>
+    <h1>北辰量子情報研究所は、架空の機関です。<br><span style="color:#F0A500;">でも、この課題はあなたの研究機関では？</span></h1>
+    <p class="sub">「あの先生がいれば特許になっていた」「退官で出願数が激減した」「異分野との連携を深めたい」<br>——この課題を持つ研究機関・DeepTech企業に、COMACは今すぐ動ける。</p>
+  </div>
+  <div class="sec">
+    <div style="background:#EEF3FB;border-radius:12px;padding:28px;margin-bottom:24px;border:1px solid #C8D8EC;">
+      <div style="font-size:.68rem;color:#1A3A5C;letter-spacing:.15em;text-align:center;margin-bottom:20px;font-weight:600;">COMAC — 知財共創パートナーとしての実績</div>
+      <div class="g3">
+        <div style="text-align:center;padding:16px;background:#fff;border-radius:8px;border:1px solid #DDE3EC;">
+          <div style="font-size:2rem;font-weight:200;color:#1A3A5C;margin-bottom:8px;">130件+</div>
+          <div style="font-size:.72rem;color:#6B7A90;line-height:1.6;">国内登録特許数<br>（代表・河野克典）<br>毎年出願・取得継続中</div>
+        </div>
+        <div style="text-align:center;padding:16px;background:#fff;border-radius:8px;border:1px solid #DDE3EC;">
+          <div style="font-size:2rem;font-weight:200;color:#00A8CC;margin-bottom:8px;">量子×AI</div>
+          <div style="font-size:.72rem;color:#6B7A90;line-height:1.6;">量子科学と生成AIを<br>組み合わせた研究<br>ムーンショット参画経験</div>
+        </div>
+        <div style="text-align:center;padding:16px;background:#fff;border-radius:8px;border:1px solid #DDE3EC;">
+          <div style="font-size:2rem;font-weight:200;color:#F0A500;margin-bottom:8px;">横浜国大</div>
+          <div style="font-size:.72rem;color:#6B7A90;line-height:1.6;">客員教授（現職）<br>コミュニケーション研究×<br>組織開発の融合</div>
+        </div>
+      </div>
+    </div>
+
+    <div style="margin-bottom:28px;">
+      <div style="text-align:center;margin-bottom:20px;">
+        <div style="display:inline-block;background:#1A3A5C;color:#00A8CC;font-size:.68rem;letter-spacing:.2em;padding:6px 20px;border-radius:20px;">あなたの機関には、いくつ当てはまりますか？</div>
+      </div>
+      <div class="g3">
+        <div class="card"><h4 style="border-color:#B02020;color:#B02020;">「あの先生がいれば特許になっていた」</h4><p>退官・逝去した研究者の知恵が組織から消え、出願数・論文数に影響が出ている。</p></div>
+        <div class="card"><h4 style="border-color:#6030A0;color:#6030A0;">若手が「根拠の確認先」を失っている</h4><p>「この実験設計でいいか」を相談できるベテランがいなくなった。</p></div>
+        <div class="card"><h4>異分野との連携が「偶然」に依存している</h4><p>学会での偶然の出会いから共同研究が生まれるが、意図的に設計できていない。</p></div>
+        <div class="card"><h4 style="border-color:#B02020;color:#B02020;">知財競争でGoogle・IBMに押されている</h4><p>量子関連特許の出願スピードで海外勢に遅れている。人の知恵を武器にした戦略が必要。</p></div>
+        <div class="card"><h4 style="border-color:#F0A500;color:#8A5A00;">産学連携を深めたいが形にならない</h4><p>企業との共同研究を進めたいが「何を渡せるか」「何を受け取れるか」の設計が難しい。</p></div>
+        <div class="card"><h4>AIを研究に使いたいが「何に使うか」が見えない</h4><p>生成AIの活用を検討しているが、研究現場に実装する具体的なビジョンがまだない。</p></div>
+      </div>
+    </div>
+
+    <div class="cta-box">
+      <h3>3つ以上当てはまったなら、<br><span style="color:#F0A500;">今日から始められます。</span></h3>
+      <p>COMACは「一社員として参画」ではなく、<strong style="color:#F0A500;">共同研究・知財共創パートナー</strong>として連携します。量子科学×組織コミュニケーション×IQA×130件超の特許実績——この掛け合わせが、単独では到達できない知財ポートフォリオを生みます。</p>
+      <div style="display:flex;gap:16px;justify-content:center;flex-wrap:wrap;">
+        <span class="btn-gold">共同研究・知財共創のご相談</span>
+        <span class="btn-outline">デモを依頼する</span>
+      </div>
+      <div style="font-size:.72rem;color:#6B8AA8;margin-top:14px;">kawano@comac.jp ｜ 03-6907-0137 ｜ https://comac.jp</div>
+    </div>
+
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-bottom:28px;">
+      <div class="qt" style="border-left:4px solid #6030A0;"><div class="qmark">"</div><p>「AIに先生の語りを入れたら、弟子たちが毎日話しかけるようになった」</p><div class="qsrc">── 研究科長（理工系国立大学）</div></div>
+      <div class="qt" style="border-left:4px solid #00A8CC;"><div class="qmark">"</div><p>「異分野の共鳴がこんなに設計できるとは思っていなかった」</p><div class="qsrc">── 産学連携コーディネーター</div></div>
+      <div class="qt" style="border-left:4px solid #F0A500;"><div class="qmark">"</div><p>「退官の3ヶ月前にIQAをやっておいて本当によかった」</p><div class="qsrc">── 名誉教授（量子物性研究）</div></div>
+      <div class="qt" style="border-left:4px solid #52B788;"><div class="qmark">"</div><p>「AI研究室から出た発明がすでに2件、出願に進んでいる」</p><div class="qsrc">── 知財部長（DeepTech系スタートアップ）</div></div>
+    </div>
+
+    <div style="background:#F5F7FA;border-radius:10px;padding:20px 24px;border:1px solid #DDE3EC;text-align:center;">
+      <div style="font-size:.68rem;color:#6B7A90;letter-spacing:.1em;margin-bottom:10px;">COMAC — 株式会社日本コミュニケーションアカデミー</div>
+      <div style="display:flex;gap:24px;justify-content:center;flex-wrap:wrap;font-size:.74rem;color:#3A4A5C;">
+        <span>代表取締役：河野克典</span><span>横浜国立大学 客員教授</span><span>東京都豊島区雑司が谷3-7-1-1F</span><span>kawano@comac.jp</span>
+      </div>
+      <div style="font-size:.68rem;color:#6B7A90;margin-top:10px;">特許技術：エピソードlink®（第7620361号）｜ つながるAI®（第7755836号）｜ IQA（出願中）｜ 国内登録特許130件超</div>
+    </div>
+  </div>
+</div>
+
+<div class="footer">© 株式会社日本コミュニケーションアカデミー（COMAC）　エピソードlink® つながるAI®　｜　無断転載禁止</div>
+
+<script>
+var col={"探索型":"#70c0e0","革新型":"#70c070","成長型":"#e0c050","均衡型":"#e08050","安定型":"#b06080","効率型":"#9050c0","構造型":"#5070f0","継承型":"#70b0a0"};
+
+(function(){
+  var el=document.getElementById('legend_items');
+  if(!el)return;
+  Object.keys(col).forEach(function(k){
+    el.innerHTML+='<div style="display:flex;align-items:center;gap:8px;margin-bottom:5px;font-size:.7rem;color:#3A4A5C;"><div style="width:10px;height:10px;border-radius:50%;background:'+col[k]+';flex-shrink:0;"></div>'+k+'</div>';
+  });
+})();
+
+var researchers=[
+  {n:"古賀 研一",age:52,field:"量子光学",d:"探索型",th:20,r:0.80,status:"active",note:"光子制御の第一人者"},
+  {n:"田中 祐樹",age:31,field:"量子デバイス",d:"成長型",th:108,r:0.65,status:"active",note:"実装・スケールに強い関心"},
+  {n:"林 美樹",age:44,field:"量子誤り訂正",d:"構造型",th:316,r:0.74,status:"active",note:"理論の整合性を徹底的に追求"},
+  {n:"小松 啓介",age:38,field:"材料科学×量子",d:"均衡型",th:158,r:0.68,status:"active",note:"異分野連結の触媒"},
+  {n:"安藤 涼子",age:29,field:"機械学習×量子",d:"革新型",th:65,r:0.72,status:"active",note:"AI×量子の新領域を開拓中"},
+  {n:"中田 厚",age:55,field:"量子暗号",d:"継承型",th:338,r:0.78,status:"active",note:"30年の蓄積。基礎を深く守る"},
+  {n:"森 雄一",age:35,field:"量子センシング",d:"探索型",th:25,r:0.70,status:"active",note:"計測限界に挑む探求者"},
+  {n:"岡本 真理",age:41,field:"数理物理",d:"構造型",th:322,r:0.80,status:"active",note:"数学的厳密性を妥協しない"},
+  {n:"辻 誠",age:48,field:"量子通信",d:"効率型",th:248,r:0.72,status:"active",note:"実用化・標準化に向けた最短経路"},
+  {n:"橋本 麻衣",age:26,field:"量子アルゴリズム",d:"成長型",th:112,r:0.60,status:"active",note:"博士課程。計算複雑性の壁を超えたい"},
+  {n:"青木 雅之",age:50,field:"光量子回路",d:"均衡型",th:162,r:0.76,status:"active",note:"工学と理論のバランスを保つ"},
+  {n:"松浦 健一",age:33,field:"量子コンピュータ実装",d:"革新型",th:62,r:0.68,status:"active",note:"実機を作ることへのこだわり"},
+  {n:"川口 志保",age:43,field:"冷却原子",d:"安定型",th:205,r:0.74,status:"active",note:"実験系の安定化が専門"},
+  {n:"坂本 一",age:37,field:"量子情報理論",d:"構造型",th:320,r:0.70,status:"active",note:"情報理論的アプローチで量子を読み解く"},
+  {n:"河野 克典",age:58,field:"組織コミュニケーション×量子",d:"探索型",th:22,r:0.85,status:"active",note:"IQA開発者。横浜国大客員教授。特許130件超"},
+  {n:"山田 隆夫",age:71,field:"量子エンタングルメント",d:"探索型",th:15,r:0.92,status:"ai",note:"【AIペルソナ】仮説が先。データはあとからついてくる"},
+  {n:"西村 恵子",age:65,field:"量子誤り訂正理論",d:"構造型",th:328,r:0.85,status:"ai",note:"【AIペルソナ】理論の美しさが正しさの証拠"},
+  {n:"藤沢 次郎",age:68,field:"量子光学基礎",d:"継承型",th:342,r:0.82,status:"ai",note:"【AIペルソナ】古典と量子の橋を架けた人"},
+];
+
+function show(i){
+  for(var j=0;j<9;j++){
+    var t=document.getElementById('t'+j),p=document.getElementById('p'+j),ad=document.getElementById('ad'+j);
+    if(t)t.classList.toggle('on',i===j);
+    if(p)p.classList.toggle('on',i===j);
+    if(ad){
+      if(j===i){ad.style.transform='scale(1.25)';ad.style.boxShadow='0 0 8px rgba(0,168,204,.5)';}
+      else{ad.style.transform='scale(1)';ad.style.boxShadow='none';}
+    }
+  }
+}
+
+var cv=document.getElementById('cv');
+var ctx=cv.getContext('2d');
+var CX=240,CY=240,MR=190;
+function toXY(th,r){var rad=(th-90)*Math.PI/180;return[CX+r*MR*Math.cos(rad),CY+r*MR*Math.sin(rad)];}
+
+(function(){
+  ctx.clearRect(0,0,480,480);
+  // ライト背景
+  ctx.fillStyle='#EEF3FB';ctx.fillRect(0,0,480,480);
+  // 同心円
+  [.25,.5,.75,1].forEach(function(r){
+    ctx.beginPath();ctx.arc(CX,CY,r*MR,0,Math.PI*2);
+    ctx.strokeStyle=r===1?'#B8C8DC':'#D0DCEA';ctx.lineWidth=r===1?1.5:0.8;ctx.stroke();
+    // ラベル
+    if(r<1){ctx.fillStyle='#9AAABF';ctx.font='8px Helvetica Neue';ctx.textAlign='center';ctx.fillText((r*100)+'%',CX,CY-r*MR-3);}
+  });
+  // 軸
+  var dirs=["探索型","革新型","成長型","均衡型","安定型","効率型","構造型","継承型"];
+  var angs=[22.5,67.5,112.5,157.5,202.5,247.5,292.5,337.5];
+  dirs.forEach(function(d,i){
+    var rad=(angs[i]-90)*Math.PI/180;
+    ctx.beginPath();ctx.moveTo(CX,CY);ctx.lineTo(CX+(MR+4)*Math.cos(rad),CY+(MR+4)*Math.sin(rad));
+    ctx.strokeStyle='#C0D0E0';ctx.lineWidth=0.8;ctx.stroke();
+    var lx=CX+(MR+22)*Math.cos(rad),ly=CY+(MR+22)*Math.sin(rad);
+    ctx.fillStyle=col[d];ctx.font='bold 8.5px Helvetica Neue';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(d,lx,ly);
+  });
+  // AIペルソナ接続線
+  var aiList=researchers.filter(function(e){return e.status==='ai';});
+  var actList=researchers.filter(function(e){return e.status==='active';});
+  aiList.forEach(function(ai){
+    var axy=toXY(ai.th,ai.r);
+    actList.forEach(function(ac){
+      var bxy=toXY(ac.th,ac.r);
+      var dist=Math.sqrt(Math.pow(axy[0]-bxy[0],2)+Math.pow(axy[1]-bxy[1],2));
+      if(dist<160){
+        ctx.beginPath();ctx.moveTo(axy[0],axy[1]);ctx.lineTo(bxy[0],bxy[1]);
+        ctx.strokeStyle='rgba(200,140,0,.2)';ctx.lineWidth=1.0;ctx.setLineDash([3,5]);ctx.stroke();ctx.setLineDash([]);
+      }
+    });
+  });
+  researchers.forEach(function(e){
+    var xy=toXY(e.th,e.r),x=xy[0],y=xy[1];
+    var sz=e.status==='ai'?5+e.r*10:3+e.r*7;
+    var c=col[e.d]||'#888';
+    ctx.beginPath();ctx.arc(x,y,sz,0,Math.PI*2);
+    if(e.status==='ai'){
+      ctx.fillStyle='rgba(240,200,50,.45)';ctx.strokeStyle='#C08000';ctx.lineWidth=2;ctx.setLineDash([3,3]);
+    }else{
+      ctx.fillStyle=c+'BB';ctx.strokeStyle=c;ctx.lineWidth=1.5;ctx.setLineDash([]);
+    }
+    ctx.fill();ctx.stroke();ctx.setLineDash([]);
+    if(e.status==='ai'){
+      ctx.beginPath();ctx.arc(x,y,sz+5,0,Math.PI*2);
+      ctx.strokeStyle='rgba(200,140,0,.2)';ctx.lineWidth=3;ctx.stroke();
+    }
+    e._x=x;e._y=y;e._sz=sz;
+  });
+})();
+
+cv.addEventListener('mousemove',function(ev){
+  var rect=cv.getBoundingClientRect(),mx=ev.clientX-rect.left,my=ev.clientY-rect.top;
+  var tip=document.getElementById('tip'),hit=null;
+  researchers.forEach(function(e){var dx=e._x-mx,dy=e._y-my;if(Math.sqrt(dx*dx+dy*dy)<(e._sz||6)+6)hit=e;});
+  if(hit){
+    var label=hit.status==='ai'?'<span style="color:#F0A500;">AIペルソナ</span>':'<span style="color:#A8C4E0;">現役研究者</span>';
+    tip.innerHTML='<strong style="color:#E6F7FB">'+hit.n+'</strong>（'+hit.age+'歳）<br>'+hit.field+'<br>'+label+' · <span style="color:'+col[hit.d]+'">'+hit.d+'</span> (r='+hit.r+')<br><span style="color:#aaa;font-size:.7rem">'+hit.note+'</span>';
+    tip.style.left=(ev.clientX+16)+'px';tip.style.top=(ev.clientY-10)+'px';tip.style.opacity=1;
+  }else{tip.style.opacity=0;}
+});
+cv.addEventListener('mouseleave',function(){document.getElementById('tip').style.opacity=0;});
+
+// 共鳴マトリクス
+(function(){
+  var el=document.getElementById('resonance_matrix');
+  if(!el)return;
+  var pairs=[
+    {a:"古賀 研一（量子光学・探索型）",b:"河野 克典（組織科学・探索型）",res:0.89,theme:"量子もつれ × 組織暗黙知の数理的同型性",status:"共同研究プロポーザル作成中"},
+    {a:"岡本 真理（数理物理・構造型）",b:"林 美樹（量子誤り訂正・構造型）",res:0.85,theme:"誤り訂正コードの情報理論的最適化",status:"論文投稿準備中"},
+    {a:"安藤 涼子（ML×量子・革新型）",b:"松浦 健一（量子実装・革新型）",res:0.82,theme:"AIによる量子回路自動設計",status:"出願候補2件を特定"},
+    {a:"小松 啓介（材料科学・均衡型）",b:"青木 雅之（光量子回路・均衡型）",res:0.78,theme:"新材料による光量子デバイス効率向上",status:"実験設計フェーズ"},
+  ];
+  var html='<div style="display:flex;flex-direction:column;gap:8px;">';
+  pairs.forEach(function(p){
+    var cls=p.res>=0.86?'hi':p.res>=0.80?'mid':'';
+    var sc=p.res>=0.86?'#2E8B57':p.res>=0.80?'#8A5A00':'#6B7A90';
+    html+='<div class="res-row '+cls+'">'
+      +'<div style="display:flex;align-items:center;gap:10px;margin-bottom:6px;">'
+      +'<div style="font-size:.72rem;color:#3A4A5C;font-weight:600;">'+p.a+'</div>'
+      +'<div style="color:#F0A500;font-size:1rem;">⟷</div>'
+      +'<div style="font-size:.72rem;color:#3A4A5C;font-weight:600;">'+p.b+'</div>'
+      +'<div style="font-size:.9rem;font-weight:700;color:'+sc+';margin-left:auto;">'+p.res.toFixed(2)+'</div>'
+      +'</div>'
+      +'<div style="font-size:.7rem;color:#2A3A4C;margin-bottom:3px;">発想テーマ：'+p.theme+'</div>'
+      +'<div style="font-size:.66rem;color:'+sc+';">→ '+p.status+'</div>'
+      +'</div>';
+  });
+  html+='</div>';
+  el.innerHTML=html;
+})();
+</script>
+</body>
+</html>

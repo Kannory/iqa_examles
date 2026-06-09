@@ -1,0 +1,966 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>IQA分析デモ — 就活マッチング活用版 | COMAC</title>
+<style>
+/* ===== COMAC T&M =====
+   NAVY=#1A3A5C  CYAN=#00A8CC  GOLD=#F0A500
+   TEAL=#2E8A7A  GREEN=#52B788 LGRAY=#F5F7FA
+==================== */
+*{margin:0;padding:0;box-sizing:border-box;}
+body{background:#FAFCFF;color:#1E2A3A;font-family:'Helvetica Neue',Arial,sans-serif;min-height:100vh;}
+
+.service-banner{background:#1A3A5C;padding:10px 24px;display:flex;align-items:center;justify-content:space-between;gap:16px;}
+.service-banner .brand{font-size:.75rem;color:#A8C4E0;letter-spacing:.15em;}
+.service-banner .badge{background:#F0A500;color:#1A3A5C;font-size:.65rem;font-weight:700;padding:4px 12px;border-radius:20px;letter-spacing:.1em;white-space:nowrap;}
+
+.prologue{background:linear-gradient(160deg,#0d1f38 0%,#1A3A5C 55%,#0d2a20 100%);padding:48px 24px 36px;text-align:center;}
+.prologue h1{font-size:1.7rem;font-weight:200;color:#fff;letter-spacing:.1em;line-height:1.6;margin-bottom:16px;}
+.prologue .sub{font-size:.85rem;color:#A8C4E0;line-height:2;max-width:680px;margin:0 auto 24px;}
+.prologue .stats{display:flex;gap:0;justify-content:center;max-width:640px;margin:0 auto;}
+.stat-item{flex:1;padding:0 16px;border-right:1px solid rgba(255,255,255,.1);text-align:center;}
+.stat-item:last-child{border:none;}
+.stat-num{font-size:2rem;font-weight:200;color:#F0A500;margin-bottom:4px;}
+.stat-label{font-size:.62rem;color:#6B8AA8;line-height:1.5;}
+
+.company-profile{background:#fff;border-bottom:1px solid #DDE3EC;padding:16px 24px;}
+.cp-inner{max-width:960px;margin:0 auto;display:flex;align-items:center;gap:24px;flex-wrap:wrap;}
+.cp-logo{width:56px;height:56px;background:#1A3A5C;border-radius:8px;display:flex;align-items:center;justify-content:center;flex-shrink:0;}
+.cp-logo span{font-size:.55rem;color:#A8C4E0;text-align:center;line-height:1.4;}
+.cp-info{flex:1;}
+.cp-name{font-size:1rem;font-weight:600;color:#1A3A5C;}
+.cp-meta{font-size:.72rem;color:#6B7A90;margin-top:3px;}
+.cp-tags{display:flex;gap:6px;flex-wrap:wrap;margin-top:6px;}
+.cp-tag{font-size:.62rem;padding:2px 8px;border-radius:10px;background:#EEF3FB;color:#3A7BD5;}
+.cp-tag.r{background:#FDF0EE;color:#B02020;}
+.cp-tag.g{background:#EAF6EF;color:#2E8B57;}
+.cp-note{font-size:.72rem;color:#6B7A90;background:#FFF8E7;border:1px solid #F0D080;border-radius:6px;padding:8px 12px;text-align:center;}
+
+.arc-wrap{background:#1A3A5C;padding:14px 24px 10px;border-top:1px solid rgba(255,255,255,.1);}
+.arc-inner{max-width:960px;margin:0 auto;display:flex;align-items:center;}
+.arc-step{cursor:pointer;display:flex;flex-direction:column;align-items:center;min-width:72px;padding:4px;}
+.arc-dot{width:26px;height:26px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:.6rem;font-weight:700;margin-bottom:3px;transition:.2s;}
+.arc-lbl{font-size:.55rem;text-align:center;line-height:1.3;}
+.arc-line{flex:1;height:1px;background:rgba(255,255,255,.15);margin-bottom:16px;}
+
+.tabs{display:flex;justify-content:center;gap:4px;padding:10px 16px 0;flex-wrap:wrap;background:#F5F7FA;border-bottom:2px solid #00A8CC;}
+.tab{padding:7px 13px;border-radius:4px 4px 0 0;cursor:pointer;font-size:.74rem;letter-spacing:.02em;background:#EEF3FB;color:#6B7A90;border:1px solid #DDE3EC;border-bottom:none;transition:.2s;user-select:none;white-space:nowrap;}
+.tab.on{background:#fff;color:#00A8CC;border-color:#00A8CC;font-weight:600;}
+.tab.final{background:#FFF8E7;color:#8A5A00;border-color:#F0A500;font-weight:700;}
+.tab.final.on{background:#FFF8E7;}
+
+.pane{display:none;}.pane.on{display:block;}
+.sec{max-width:960px;margin:0 auto;padding:24px 20px 40px;}
+.g2{display:grid;grid-template-columns:1fr 1fr;gap:16px;}
+.g3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:16px;}
+
+.ch{padding:36px 24px 28px;text-align:center;}
+.ch .lbl{font-size:.65rem;letter-spacing:.2em;margin-bottom:10px;}
+.ch h2{font-size:1.7rem;font-weight:200;color:#fff;letter-spacing:.08em;line-height:1.5;margin-bottom:12px;}
+.ch p{font-size:.82rem;line-height:1.9;max-width:600px;margin:0 auto;}
+.ch .next{margin-top:12px;font-size:.7rem;}
+
+.card{background:#fff;border-radius:8px;padding:18px 20px;border:1px solid #DDE3EC;}
+.card h4{font-size:.7rem;color:#6B7A90;letter-spacing:.1em;margin-bottom:10px;border-left:3px solid #00A8CC;padding-left:8px;}
+.card p{font-size:.78rem;color:#3A4A5C;line-height:1.8;margin-top:8px;}
+.card ul{margin-top:10px;padding:0;list-style:none;}
+.card li{font-size:.78rem;color:#3A4A5C;padding:6px 0;border-bottom:1px solid #EEF3FB;line-height:1.5;}
+.card li:last-child{border:none;}
+.tag{font-size:.62rem;padding:2px 7px;border-radius:4px;margin-right:4px;display:inline-block;}
+.tb{background:#EEF3FB;color:#3A7BD5;}
+.tg{background:#EAF6EF;color:#2E8B57;}
+.tr{background:#FDF0EE;color:#B02020;}
+.ty{background:#FFF8E7;color:#8A5A00;}
+.tt{background:#E6F7FB;color:#007A9A;}
+
+.ibox{background:#E6F7FB;border-left:4px solid #00A8CC;border-radius:0 8px 8px 0;padding:18px 22px;border:1px solid #DDE3EC;border-left-width:4px;}
+.ibox h4{font-size:.7rem;color:#1A3A5C;letter-spacing:.1em;margin-bottom:8px;font-weight:600;}
+.ibox p{font-size:.8rem;color:#2A3A4C;line-height:1.9;}
+.ibox strong{color:#1A3A5C;}
+
+.rcard{background:#fff;border-radius:8px;padding:18px;border:1px solid #DDE3EC;}
+.rcard h4{font-size:.7rem;color:#6B7A90;letter-spacing:.1em;margin-bottom:12px;border-left:3px solid #00A8CC;padding-left:8px;}
+
+.match-row{display:flex;align-items:center;gap:8px;margin-bottom:8px;background:#F5F7FA;border-radius:8px;padding:9px 12px;}
+.match-co{font-size:.76rem;color:#1A5C3A;font-weight:600;}
+.match-js{font-size:.76rem;color:#1A3A5C;font-weight:600;}
+.match-arrow{color:#00A8CC;font-size:.8rem;flex-shrink:0;}
+.match-score{font-size:.88rem;font-weight:700;width:38px;text-align:right;flex-shrink:0;}
+
+#tip{position:fixed;background:rgba(26,58,92,.96);border:1px solid #00A8CC;border-radius:6px;padding:10px 14px;font-size:.76rem;pointer-events:none;opacity:0;transition:opacity .12s;z-index:999;max-width:240px;line-height:1.7;color:#E6F7FB;}
+
+.cta-box{background:linear-gradient(135deg,#1A3A5C,#0d2240);border-radius:14px;padding:40px;text-align:center;margin-bottom:32px;}
+.cta-box h3{font-size:1.5rem;font-weight:200;color:#fff;margin-bottom:16px;line-height:1.6;}
+.cta-box p{font-size:.85rem;color:#A8C4E0;line-height:1.9;max-width:560px;margin:0 auto 24px;}
+
+.quote-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-bottom:28px;}
+.qt{background:#F5F7FA;border-radius:10px;padding:20px 22px;position:relative;}
+.qt .qmark{font-size:2rem;color:#DDE3EC;position:absolute;top:10px;right:14px;line-height:1;}
+.qt p{font-size:.84rem;color:#1E2A3A;line-height:2;font-style:italic;}
+.qt .qsrc{font-size:.7rem;color:#6B7A90;margin-top:10px;padding-top:8px;border-top:1px solid #DDE3EC;}
+
+.footer{text-align:center;padding:20px;font-size:.68rem;color:#6B7A90;border-top:1px solid #00A8CC;letter-spacing:.08em;}
+canvas{display:block;border-radius:8px;background:#F5F7FA;}
+
+/* ===== モバイル・レスポンシブ対応 ===== */
+@media (max-width: 640px) {
+  .service-banner{flex-direction:column;gap:6px;padding:8px 16px;text-align:center;}
+  .prologue{padding:32px 16px 28px;}
+  .prologue h1{font-size:1.2rem;}
+  .prologue .sub{font-size:.78rem;}
+  .prologue .stats{flex-wrap:wrap;}
+  .stat-item{flex:1 1 45%;border-right:none;border-bottom:1px solid rgba(255,255,255,.1);padding:8px 6px;}
+  .stat-item:last-child{border-bottom:none;}
+  .company-profile{padding:12px 14px;}
+  .cp-inner{flex-direction:column;gap:12px;}
+  .arc-wrap{overflow-x:auto;-webkit-overflow-scrolling:touch;}
+  .arc-inner{min-width:580px;}
+  .tabs{overflow-x:auto;flex-wrap:nowrap;justify-content:flex-start;-webkit-overflow-scrolling:touch;padding:8px 8px 0;}
+  .tab{white-space:nowrap;font-size:.68rem;padding:6px 9px;}
+  .sec{padding:18px 12px 32px;}
+  .ch{padding:24px 16px 20px;}
+  .ch h2{font-size:1.2rem;}
+  .g2,.g3,.quote-grid{grid-template-columns:1fr;}
+  canvas{max-width:100%;height:auto !important;width:100% !important;}
+  .step{grid-template-columns:1fr;border-radius:0;}
+  .step-label{border-radius:6px 6px 0 0;padding:8px 12px;}
+  .step-period{border-right:none;border-bottom:1px solid #DDE3EC;}
+  .step-who{border-left:none;border-top:1px solid #DDE3EC;}
+  .cta-box{padding:24px 16px;}
+  .cta-box h3{font-size:1.1rem;}
+  .btn-gold,.btn-outline{padding:11px 20px;font-size:.8rem;}
+  #tip{display:none;}
+}
+@media (min-width:641px) and (max-width:900px){
+  .g3{grid-template-columns:1fr 1fr;}
+  .arc-wrap{overflow-x:auto;-webkit-overflow-scrolling:touch;}
+  .arc-inner{min-width:580px;}
+}
+</style>
+</head>
+<body>
+
+<div class="service-banner">
+  <span class="brand">COMAC — インテグラル量子アセス（IQA）デモンストレーション資料｜就活マッチング活用版</span>
+  <span class="badge">Confidential · 2026</span>
+</div>
+
+<!-- プロローグ -->
+<div class="prologue">
+  <div style="font-size:.65rem;color:#F0A500;letter-spacing:.25em;margin-bottom:14px;">CASE STUDY</div>
+  <h1>「スキルで採用して、<br>カルチャーで失う。」<br><span style="color:#F0A500;">その損失を、データで止める。</span></h1>
+  <p class="sub">シナプスキャリア（架空のHRプラットフォーム）に登録する求職者130名×企業25社の<br>全IQAをAIが解析。採用担当が「なんとなく合う」と感じる根拠が、一夜で数字になった。</p>
+  <div class="stats">
+    <div class="stat-item"><div class="stat-num">130</div><div class="stat-label">解析した<br>求職者数</div></div>
+    <div class="stat-item"><div class="stat-num">25</div><div class="stat-label">解析した<br>企業数</div></div>
+    <div class="stat-item"><div class="stat-num">30<span style="font-size:1rem;">%</span></div><div class="stat-label">入社1年以内<br>早期離職率（業界平均）</div></div>
+    <div class="stat-item"><div class="stat-num">89<span style="font-size:1rem;">%</span></div><div class="stat-label">IQA高共鳴マッチングの<br>1年定着率</div></div>
+  </div>
+</div>
+
+<!-- プロフィール -->
+<div class="company-profile">
+  <div class="cp-inner">
+    <div class="cp-logo"><span>シナプス<br>キャリア</span></div>
+    <div class="cp-info">
+      <div class="cp-name">シナプスキャリア株式会社（架空のHRプラットフォーム）</div>
+      <div class="cp-meta">設立2015年｜東京都港区｜登録求職者8万名｜掲載企業3,500社｜ハイクラス転職特化</div>
+      <div class="cp-tags">
+        <span class="cp-tag">ハイクラス転職</span>
+        <span class="cp-tag">年収500万+</span>
+        <span class="cp-tag">スキルマッチ特化</span>
+        <span class="cp-tag r">早期離職率28%（業界平均超）</span>
+        <span class="cp-tag r">「カルチャーが合わない」退職が急増</span>
+        <span class="cp-tag r">企業からの「また合わない人を紹介された」クレーム</span>
+      </div>
+    </div>
+    <div class="cp-note">※本資料は実在の企業・個人ではありません。<br>採用課題のシミュレーション事例です。</div>
+  </div>
+</div>
+
+<!-- ストーリーアーク -->
+<div class="arc-wrap">
+  <div class="arc-inner">
+    <div class="arc-step" id="arc0" onclick="show(0)">
+      <div class="arc-dot" id="ad0" style="background:#F0A500;color:#1A3A5C;">Ⅰ</div>
+      <div class="arc-lbl" style="color:#F0A500;">全員<br>地図化</div>
+    </div>
+    <div class="arc-line"></div>
+    <div class="arc-step" id="arc1" onclick="show(1)">
+      <div class="arc-dot" id="ad1" style="background:rgba(255,255,255,.15);color:#A8C4E0;">Ⅱ</div>
+      <div class="arc-lbl" style="color:#6B8AA8;">スキルが<br>合っても</div>
+    </div>
+    <div class="arc-line"></div>
+    <div class="arc-step" id="arc2" onclick="show(2)">
+      <div class="arc-dot" id="ad2" style="background:rgba(255,255,255,.15);color:#A8C4E0;">Ⅲ</div>
+      <div class="arc-lbl" style="color:#6B8AA8;">最速定着<br>の秘密</div>
+    </div>
+    <div class="arc-line"></div>
+    <div class="arc-step" id="arc3" onclick="show(3)">
+      <div class="arc-dot" id="ad3" style="background:rgba(139,32,32,.6);color:#FFAAAA;">Ⅳ</div>
+      <div class="arc-lbl" style="color:#c08080;">離職の<br>正体</div>
+    </div>
+    <div class="arc-line"></div>
+    <div class="arc-step" id="arc4" onclick="show(4)">
+      <div class="arc-dot" id="ad4" style="background:rgba(0,168,204,.3);color:#00A8CC;">Ⅴ</div>
+      <div class="arc-lbl" style="color:#6B8AA8;">採用勘を<br>データへ</div>
+    </div>
+    <div class="arc-line"></div>
+    <div class="arc-step" id="arc5" onclick="show(5)">
+      <div class="arc-dot" id="ad5" style="background:rgba(255,255,255,.15);color:#A8C4E0;">Ⅵ</div>
+      <div class="arc-lbl" style="color:#6B8AA8;">AIキャリア<br>アドバイザー</div>
+    </div>
+    <div class="arc-line"></div>
+    <div class="arc-step" id="arc6" onclick="show(6)">
+      <div class="arc-dot" id="ad6" style="background:rgba(255,255,255,.15);color:#A8C4E0;">Ⅶ</div>
+      <div class="arc-lbl" style="color:#6B8AA8;">3年後の<br>プラットフォーム</div>
+    </div>
+    <div class="arc-line"></div>
+    <div class="arc-step" id="arc7" onclick="show(7)">
+      <div class="arc-dot" id="ad7" style="background:rgba(240,165,0,.3);color:#F0A500;">Ⅷ</div>
+      <div class="arc-lbl" style="color:#c0a050;">今日<br>から動く</div>
+    </div>
+    <div class="arc-line"></div>
+    <div class="arc-step" id="arc8" onclick="show(8)">
+      <div class="arc-dot" id="ad8" style="background:#F0A500;color:#1A3A5C;">Ⅸ</div>
+      <div class="arc-lbl" style="color:#F0A500;">あなたの<br>プラットフォームでも</div>
+    </div>
+  </div>
+</div>
+
+<!-- タブ -->
+<div class="tabs">
+  <div class="tab on" id="t0" onclick="show(0)">Ⅰ 全員の星座</div>
+  <div class="tab" id="t1" onclick="show(1)">Ⅱ スキルが合っても</div>
+  <div class="tab" id="t2" onclick="show(2)">Ⅲ 最速定着の秘密</div>
+  <div class="tab" id="t3" onclick="show(3)">Ⅳ 離職の正体</div>
+  <div class="tab" id="t4" onclick="show(4)">Ⅴ 採用勘をデータへ</div>
+  <div class="tab" id="t5" onclick="show(5)">Ⅵ AIキャリアアドバイザー</div>
+  <div class="tab" id="t6" onclick="show(6)">Ⅶ 3年後の姿</div>
+  <div class="tab" id="t7" onclick="show(7)">Ⅷ 実行地図</div>
+  <div class="tab final" id="t8" onclick="show(8)">Ⅸ あなたのサービスでも</div>
+</div>
+
+<div id="tip"></div>
+
+<!-- ===== PANE 0: 全員星座 ===== -->
+<div class="pane on" id="p0">
+  <div class="ch" style="background:linear-gradient(135deg,#1A3A5C,#0d2a20);">
+    <div class="lbl" style="color:#00A8CC;">Chapter Ⅰ　OPENING</div>
+    <h2>今日、はじめて<br>求職者と企業が「同じ地図」に乗った。</h2>
+    <p style="color:#A8C4E0;">緑の点が企業文化のIQA重心。青の点が求職者。距離が近いほど、思考構造が共鳴している。<br>スキルシートには映らない「カルチャーフィット」が、初めて可視化された。</p>
+    <div class="next" style="color:#6B8AA8;">点をホバーすると詳細と推薦マッチ先が表示される → <span style="color:#00A8CC;">次は「Ⅱ スキルが合っても」</span></div>
+  </div>
+  <div style="display:flex;justify-content:center;gap:32px;flex-wrap:wrap;padding:24px 20px 16px;">
+    <div><canvas id="cv" width="500" height="500"></canvas></div>
+    <div style="width:185px;padding-top:20px;">
+      <div style="font-size:.7rem;color:#6B7A90;letter-spacing:.1em;margin-bottom:10px;border-left:3px solid #00A8CC;padding-left:8px;">IQA 方向タイプ</div>
+      <div style="display:flex;align-items:center;gap:8px;margin-bottom:5px;font-size:.73rem;color:#3A4A5C;"><div style="width:10px;height:10px;border-radius:50%;background:#70c0e0;flex-shrink:0;"></div>探索型</div>
+      <div style="display:flex;align-items:center;gap:8px;margin-bottom:5px;font-size:.73rem;color:#3A4A5C;"><div style="width:10px;height:10px;border-radius:50%;background:#70c070;flex-shrink:0;"></div>革新型</div>
+      <div style="display:flex;align-items:center;gap:8px;margin-bottom:5px;font-size:.73rem;color:#3A4A5C;"><div style="width:10px;height:10px;border-radius:50%;background:#e0c050;flex-shrink:0;"></div>成長型</div>
+      <div style="display:flex;align-items:center;gap:8px;margin-bottom:5px;font-size:.73rem;color:#3A4A5C;"><div style="width:10px;height:10px;border-radius:50%;background:#e08050;flex-shrink:0;"></div>均衡型</div>
+      <div style="display:flex;align-items:center;gap:8px;margin-bottom:5px;font-size:.73rem;color:#3A4A5C;"><div style="width:10px;height:10px;border-radius:50%;background:#b06080;flex-shrink:0;"></div>安定型</div>
+      <div style="display:flex;align-items:center;gap:8px;margin-bottom:5px;font-size:.73rem;color:#3A4A5C;"><div style="width:10px;height:10px;border-radius:50%;background:#9050c0;flex-shrink:0;"></div>効率型</div>
+      <div style="display:flex;align-items:center;gap:8px;margin-bottom:5px;font-size:.73rem;color:#3A4A5C;"><div style="width:10px;height:10px;border-radius:50%;background:#5070f0;flex-shrink:0;"></div>構造型</div>
+      <div style="display:flex;align-items:center;gap:8px;margin-bottom:12px;font-size:.73rem;color:#3A4A5C;"><div style="width:10px;height:10px;border-radius:50%;background:#70b0a0;flex-shrink:0;"></div>継承型</div>
+      <div style="border-top:1px solid #DDE3EC;padding-top:12px;">
+        <div style="font-size:.7rem;color:#6B7A90;letter-spacing:.1em;margin-bottom:8px;border-left:3px solid #00A8CC;padding-left:8px;">凡例</div>
+        <div style="display:flex;align-items:center;gap:8px;margin-bottom:5px;font-size:.71rem;color:#3A4A5C;"><div style="width:13px;height:13px;border-radius:2px;background:#1A5C3A;flex-shrink:0;"></div>企業（文化重心）</div>
+        <div style="display:flex;align-items:center;gap:8px;margin-bottom:5px;font-size:.71rem;color:#3A4A5C;"><div style="width:11px;height:11px;border-radius:50%;background:#2A5A9C;flex-shrink:0;"></div>求職者</div>
+        <div style="display:flex;align-items:center;gap:8px;margin-bottom:5px;font-size:.71rem;color:#3A4A5C;"><div style="width:11px;height:11px;border-radius:50%;background:#B02020;border:2px dashed #F0A500;flex-shrink:0;"></div>高共鳴マッチ候補</div>
+        <div style="font-size:.67rem;color:#6B7A90;margin-top:6px;">距離が近い = カルチャーフィット高</div>
+        <div style="font-size:.67rem;color:#6B7A90;">点をホバーで詳細表示</div>
+      </div>
+    </div>
+  </div>
+  <div style="max-width:940px;margin:0 auto 32px;padding:0 20px;">
+    <div style="background:#F5F7FA;border:1px solid #DDE3EC;border-radius:10px;padding:20px 24px;">
+      <div style="font-size:.68rem;color:#1A3A5C;letter-spacing:.15em;margin-bottom:14px;">IQA（インテグラル量子アセス）— 採用への応用</div>
+      <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:20px;">
+        <div>
+          <div style="font-size:.74rem;color:#3A7BD5;font-weight:600;margin-bottom:6px;">● 何を測るのか</div>
+          <p style="font-size:.73rem;color:#3A4A5C;line-height:1.8;">30〜60分の対話から<strong style="color:#1A3A5C;">思考構造・価値観・行動パターン</strong>を数値化。スキルテストや性格診断と異なり、「その人がどう判断し、どう動くか」を測る。</p>
+        </div>
+        <div>
+          <div style="font-size:.74rem;color:#2E8A7A;font-weight:600;margin-bottom:6px;">● 企業文化もIQA化できる</div>
+          <p style="font-size:.73rem;color:#3A4A5C;line-height:1.8;">経営者・役員・中堅社員のIQAから企業の<strong style="color:#1A3A5C;">「思考文化の重心」</strong>を算出。「うちの会社はどんな思考が多いか」を数値で把握できる。</p>
+        </div>
+        <div>
+          <div style="font-size:.74rem;color:#F0A500;font-weight:600;margin-bottom:6px;">● マッチングにどう使うか</div>
+          <p style="font-size:.73rem;color:#3A4A5C;line-height:1.8;">求職者IQAと企業文化IQAの<strong style="color:#1A3A5C;">共鳴度</strong>を算出。スキルマッチに「カルチャーフィット指数」を加えることで、採用精度が劇的に向上する。</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ===== PANE 1: スキルが合っても ===== -->
+<div class="pane" id="p1">
+  <div class="ch" style="background:linear-gradient(135deg,#1A3A5C,#163060);">
+    <div class="lbl" style="color:#00A8CC;">Chapter Ⅱ　THE PARADOX</div>
+    <h2>年収900万・前職同業・<br>面接は全員が「即戦力」と絶賛。<br><span style="color:#F0A500;">入社4ヶ月で退職した。</span></h2>
+    <p style="color:#A8C4E0;">IQAが示した企業との共鳴度は 0.07。スキルの「外側」は完璧だった。<br>しかし「内側」——思考の方向が、根本から違った。</p>
+    <div class="next" style="color:#6B8AA8;">逆説を理解したら → <span style="color:#A8C4E0;">次は「Ⅲ 最速定着の秘密」</span></div>
+  </div>
+  <div class="sec">
+    <div class="g2" style="margin-bottom:20px;">
+      <div class="card" style="border-top:3px solid #B02020;">
+        <h4 style="border-color:#B02020;color:#B02020;">⚠ 事例：完璧な採用が4ヶ月で崩壊</h4>
+        <div style="background:#FDF0EE;border-radius:8px;padding:14px 16px;margin-top:10px;">
+          <div style="display:flex;gap:12px;align-items:flex-start;margin-bottom:10px;">
+            <div style="flex:1;background:#fff;border-radius:6px;padding:10px;border:1px solid #DDE3EC;">
+              <div style="font-size:.72rem;color:#1A5C3A;font-weight:600;margin-bottom:4px;">テクノベーチャーズ社（企業）</div>
+              <div style="font-size:.68rem;color:#6B7A90;line-height:1.7;">ITスタートアップ・社員50名<br>企業文化IQA：<strong style="color:#70c0e0;">探索型</strong>（重心r=0.78）<br>「常に仮説と実験。答えは動きながら見つける」<br>CEOのモットー：「失敗は学習だ」</div>
+            </div>
+            <div style="padding-top:28px;color:#B02020;font-size:1.2rem;">✕</div>
+            <div style="flex:1;background:#fff;border-radius:6px;padding:10px;border:1px solid #DDE3EC;">
+              <div style="font-size:.72rem;color:#2A5A9C;font-weight:600;margin-bottom:4px;">中村 智也さん（求職者・38歳）</div>
+              <div style="font-size:.68rem;color:#6B7A90;line-height:1.7;">前職：大手SIer プロマネ / PMP保有<br>年収：前職850万 → 提示900万<br>IQA：<strong style="color:#5070f0;">構造型</strong>（r=0.84）<br>「仕様を固めてから動く。曖昧さに強いストレス」</div>
+            </div>
+          </div>
+          <div style="font-size:.74rem;color:#B02020;text-align:center;font-weight:600;padding:8px;background:rgba(176,32,32,.08);border-radius:4px;">IQA共鳴度：0.07　← 思考の方向が真逆</div>
+        </div>
+        <p style="margin-top:10px;font-size:.74rem;color:#6B7A90;line-height:1.8;">中村さんの退職理由：「仕様が固まる前に開発が始まる文化についていけなかった。毎日が不安だった」。スキルは完璧。しかし<strong>思考の「方向」</strong>が真逆だった。</p>
+      </div>
+      <div class="card">
+        <h4>カルチャーミスマッチが生む損失</h4>
+        <div style="margin-top:10px;display:flex;flex-direction:column;gap:8px;">
+          <div style="background:#FDF0EE;border-radius:6px;padding:10px 12px;">
+            <div style="font-size:.72rem;color:#B02020;font-weight:600;margin-bottom:4px;">採用コスト（一人当たり）</div>
+            <div style="display:flex;align-items:baseline;gap:6px;margin-bottom:4px;"><span style="font-size:1.4rem;font-weight:700;color:#B02020;">150</span><span style="font-size:.8rem;color:#B02020;">万円</span></div>
+            <p style="font-size:.7rem;color:#6B7A90;line-height:1.6;">求人広告費＋エージェント手数料＋面接工数＋研修費＋引き継ぎコストの合計（ハイクラス採用の場合）</p>
+          </div>
+          <div style="background:#FDF0EE;border-radius:6px;padding:10px 12px;">
+            <div style="font-size:.72rem;color:#B02020;font-weight:600;margin-bottom:4px;">生産性ロス（離職まで）</div>
+            <div style="display:flex;align-items:baseline;gap:6px;margin-bottom:4px;"><span style="font-size:1.4rem;font-weight:700;color:#B02020;">6〜12</span><span style="font-size:.8rem;color:#B02020;">ヶ月</span></div>
+            <p style="font-size:.7rem;color:#6B7A90;line-height:1.6;">ミスマッチを抱えながら働く期間の生産性は最大60%低下。周囲への伝染効果でチーム全体に影響。</p>
+          </div>
+          <div style="background:#E6F7FB;border-radius:6px;padding:10px 12px;">
+            <div style="font-size:.72rem;color:#007A9A;font-weight:600;margin-bottom:4px;">IQAによる試算（共鳴度0.7+のみ採用した場合）</div>
+            <p style="font-size:.7rem;color:#3A4A5C;line-height:1.6;">早期離職率：28% → 11%。採用コスト削減：年間約<strong>2,400万円</strong>（100名採用企業の場合）。</p>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="g2" style="margin-bottom:20px;">
+      <div class="card">
+        <h4>共鳴度別・1年定着率（本デモ分析より）</h4>
+        <div style="margin-top:12px;display:flex;flex-direction:column;gap:8px;">
+          <div><div style="display:flex;justify-content:space-between;margin-bottom:3px;"><span style="font-size:.71rem;color:#52B788;font-weight:600;">共鳴度 0.75以上</span><span style="font-size:.8rem;font-weight:700;color:#52B788;">89%定着</span></div><div style="height:9px;background:#EEF3FB;border-radius:5px;overflow:hidden;"><div style="width:89%;height:100%;background:#52B788;border-radius:5px;"></div></div><div style="font-size:.64rem;color:#6B7A90;margin-top:2px;">思考が共鳴。「やっとここに来た」という感覚で働く</div></div>
+          <div><div style="display:flex;justify-content:space-between;margin-bottom:3px;"><span style="font-size:.71rem;color:#F0A500;font-weight:600;">共鳴度 0.5〜0.74</span><span style="font-size:.8rem;font-weight:700;color:#F0A500;">64%定着</span></div><div style="height:9px;background:#EEF3FB;border-radius:5px;overflow:hidden;"><div style="width:64%;height:100%;background:#F0A500;border-radius:5px;"></div></div><div style="font-size:.64rem;color:#6B7A90;margin-top:2px;">慣れれば戦力化するが、2〜3年で転職が増える</div></div>
+          <div><div style="display:flex;justify-content:space-between;margin-bottom:3px;"><span style="font-size:.71rem;color:#B02020;font-weight:600;">共鳴度 0.5未満</span><span style="font-size:.8rem;font-weight:700;color:#B02020;">28%定着</span></div><div style="height:9px;background:#EEF3FB;border-radius:5px;overflow:hidden;"><div style="width:28%;height:100%;background:#B02020;border-radius:5px;"></div></div><div style="font-size:.64rem;color:#6B7A90;margin-top:2px;">「なんか違う」感覚が初月から続く。業績に関わらず離職</div></div>
+        </div>
+      </div>
+      <div class="card">
+        <h4>スキルマッチ完璧でも離職した理由 TOP5</h4>
+        <ul>
+          <li><span class="tag tr">31%</span>「意思決定のスピード感が合わなかった」</li>
+          <li><span class="tag tr">24%</span>「上司・同僚と価値観が根本からズレていた」</li>
+          <li><span class="tag tr">18%</span>「成功の定義が会社と自分で違った」</li>
+          <li><span class="tag tr">15%</span>「変化に対するスタンスが合わなかった」</li>
+          <li><span class="tag ty">12%</span>「その他・言語化できない違和感」</li>
+        </ul>
+        <p style="margin-top:8px;font-size:.72rem;color:#6B7A90;background:#F5F7FA;padding:8px;border-radius:4px;">これらは全て、IQAが事前に検出できる「思考構造の方向差」だ。</p>
+      </div>
+    </div>
+    <div class="ibox">
+      <h4>「スキルマッチング」が抱える根本的な限界</h4>
+      <p>ビズリーチを含む主要HRプラットフォームは<strong>スキル・職歴・年収</strong>の条件マッチングを極めた。しかしそれは「外側の適合性」にすぎない。<br>
+      人が長く働ける職場は、スキルが活かせる場所ではなく、<strong>「自分の思考方向が歓迎される場所」</strong>だ。<br><br>
+      IQAはその「内側の適合性」を数値化する。スキルマッチに<strong>カルチャーフィット指数</strong>を加えることで、採用の成功率を根本から変える。</p>
+    </div>
+  </div>
+</div>
+
+<!-- ===== PANE 2: 最速定着の秘密 ===== -->
+<div class="pane" id="p2">
+  <div class="ch" style="background:linear-gradient(135deg,#2E7A50,#1a5236);">
+    <div class="lbl" style="color:#A8E0C4;">Chapter Ⅲ　THE SECRET</div>
+    <h2>入社初日に<br>「ここだ」と確信した人——<br><span style="color:#F0A500;">共鳴度は 0.88 だった。</span></h2>
+    <p style="color:#A8E0C4;">最速で戦力化した人材の秘密は「スキル」ではなかった。思考の方向が一致した瞬間、組織が「磁場」のように引き寄せる。</p>
+    <div class="next" style="color:#70A880;">成功を理解したら → <span style="color:#A8E0C4;">次は「Ⅳ 離職の正体」</span></div>
+  </div>
+  <div class="sec">
+    <div style="background:#1A3A5C;border-radius:12px;padding:28px 32px;margin-bottom:20px;">
+      <div style="text-align:center;margin-bottom:18px;">
+        <div style="font-size:.68rem;color:#F0A500;letter-spacing:.2em;margin-bottom:6px;">高共鳴マッチング — 定着率TOP事例</div>
+        <div style="font-size:1rem;color:#fff;font-weight:200;">思考が共鳴すれば、オンボーディングコストが劇的に下がる。</div>
+      </div>
+      <div id="bestmatches"></div>
+    </div>
+    <div class="g2" style="margin-bottom:20px;">
+      <div class="card">
+        <h4>定着TOP事例詳細：ネクサス社 × 田中智子さん</h4>
+        <div style="background:#F5F7FA;border-radius:8px;padding:14px;margin-top:8px;">
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:12px;">
+            <div style="background:#EAF6EF;border-radius:6px;padding:10px;">
+              <div style="font-size:.7rem;color:#1A5C3A;font-weight:600;margin-bottom:6px;">ネクサスコンサルティング社</div>
+              <div style="font-size:.68rem;color:#6B7A90;line-height:1.8;">戦略コンサル・社員80名<br>企業IQA：<strong style="color:#5070f0;">構造型</strong>重心（0.80）<br>「論理・設計・エビデンスで動く組織」</div>
+            </div>
+            <div style="background:#EEF3FB;border-radius:6px;padding:10px;">
+              <div style="font-size:.7rem;color:#2A5A9C;font-weight:600;margin-bottom:6px;">田中 智子さん（32歳）</div>
+              <div style="font-size:.68rem;color:#6B7A90;line-height:1.8;">前職：シンクタンク研究員<br>IQA：<strong style="color:#5070f0;">構造型</strong>（r=0.82）<br>「根拠のない判断が苦手。論理が好き」</div>
+            </div>
+          </div>
+          <div style="text-align:center;padding:10px;background:#EAF6EF;border-radius:6px;">
+            <div style="font-size:.68rem;color:#2E7A50;margin-bottom:4px;">IQA共鳴度</div>
+            <div style="font-size:2rem;font-weight:700;color:#52B788;">0.88</div>
+            <div style="font-size:.68rem;color:#6B7A90;">入社2ヶ月でプロジェクトリード。3年後も在籍中。</div>
+          </div>
+        </div>
+        <p style="margin-top:10px;font-size:.74rem;color:#6B7A90;line-height:1.8;">田中さんの入社後コメント：「議論の仕方が自分と全く同じ。『なぜ？』から始まる会話が心地よい。初日から疲れなかった」。これが思考共鳴の感覚だ。</p>
+      </div>
+      <div class="card">
+        <h4>高共鳴採用がもたらす具体的変化</h4>
+        <div style="margin-top:10px;display:flex;flex-direction:column;gap:8px;">
+          <div style="background:#EAF6EF;border-radius:6px;padding:10px 12px;border-left:3px solid #52B788;">
+            <div style="font-size:.72rem;color:#2E7A50;font-weight:600;margin-bottom:3px;">オンボーディング期間が半減</div>
+            <p style="font-size:.7rem;color:#3A4A5C;line-height:1.6;">思考が共鳴する環境では「暗黙知」が自然に伝わる。研修なしでも「なぜそうするか」が腑に落ちる。</p>
+          </div>
+          <div style="background:#E6F7FB;border-radius:6px;padding:10px 12px;border-left:3px solid #00A8CC;">
+            <div style="font-size:.72rem;color:#007A9A;font-weight:600;margin-bottom:3px;">マネジメントコストが激減</div>
+            <p style="font-size:.7rem;color:#3A4A5C;line-height:1.6;">「なぜこんな判断をするのか」という摩擦が起きない。上司・部下間の信頼形成が3倍速くなる。</p>
+          </div>
+          <div style="background:#FFF8E7;border-radius:6px;padding:10px 12px;border-left:3px solid #F0A500;">
+            <div style="font-size:.72rem;color:#8A5A00;font-weight:600;margin-bottom:3px;">リファラル採用が自然に生まれる</div>
+            <p style="font-size:.7rem;color:#3A4A5C;line-height:1.6;">「この会社が好き」という感覚は思考共鳴から来る。社員が自発的に同じ思考タイプの人材を紹介し始める。</p>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="ibox">
+      <h4>「即戦力」の本当の意味</h4>
+      <p>「即戦力」とは<strong>スキルがあること</strong>だと思われてきた。しかし実際に即戦力として機能する人材に共通するのは、<strong>「その組織の思考様式と共鳴していること」</strong>だ。<br>
+      スキルは訓練で補える。しかし思考の方向性は、短期間ではほとんど変わらない。<br><br>
+      <strong>最初から「思考が合う人」を選ぶこと</strong>——それが採用コストを最小化し、定着率を最大化する唯一の方法だ。</p>
+    </div>
+  </div>
+</div>
+
+<!-- ===== PANE 3: 離職の正体 ===== -->
+<div class="pane" id="p3">
+  <div class="ch" style="background:linear-gradient(135deg,#8A2020,#5a1010);">
+    <div class="lbl" style="color:#FFAAAA;">Chapter Ⅳ　ATTRITION</div>
+    <h2>「なぜ辞めるのか<br>分からなかった」——<br><span style="font-size:1.3rem;">IQAが初めて、その理由を説明する。</span></h2>
+    <p style="color:#FFCCCC;">退職面談で「一身上の都合」と言われても、本当の理由は語られない。IQAは入社前の段階で「この人はこの会社で摩耗する」を予測する。</p>
+    <div class="next" style="color:#c08080;">原因が分かったら → <span style="color:#FFAAAA;">次は「Ⅴ 採用勘をデータへ」</span></div>
+  </div>
+  <div class="sec">
+    <div class="g2" style="margin-bottom:20px;">
+      <div class="card" style="border-top:3px solid #B02020;">
+        <h4 style="border-color:#B02020;color:#B02020;">⚠ 早期離職ペア — IQAが事前に検出できた</h4>
+        <div style="margin-top:10px;display:flex;flex-direction:column;gap:8px;" id="worstmatches"></div>
+      </div>
+      <div class="card">
+        <h4>思考タイプ別・ミスマッチが起きやすい組み合わせ</h4>
+        <ul>
+          <li><span class="tag tr">構造型 × 探索型組織</span>「仕様が固まらないと動けない人」が「走りながら考える文化」に入ると毎日がストレス</li>
+          <li><span class="tag tr">探索型 × 継承型組織</span>「なぜ変えないのか」と思う人が「守り継ぐ文化」に入ると疎外感が生まれる</li>
+          <li><span class="tag tr">革新型 × 安定型組織</span>「もっとこうしたい」を持つ人が「現状維持を善とする文化」に入るとエネルギーが内向きになる</li>
+          <li><span class="tag tr">成長型 × 均衡型組織</span>「上へ行きたい」人が「ほどほどが美徳」の文化に入ると評価への不満が蓄積する</li>
+          <li><span class="tag ty">同型でも強度差が大きい</span>方向が同じでも、強度が2倍以上違うと「温度感のズレ」が慢性的摩擦になる</li>
+        </ul>
+      </div>
+    </div>
+    <div style="background:#1A3A5C;border-radius:10px;padding:24px;margin-bottom:20px;">
+      <div style="font-size:.7rem;color:#F0A500;letter-spacing:.15em;margin-bottom:14px;text-align:center;">IQAが予測する「この人はいつ辞めるか」タイムライン</div>
+      <div class="g3">
+        <div style="background:rgba(176,32,32,.2);border-radius:8px;padding:14px;border-top:3px solid #B02020;">
+          <div style="font-size:.72rem;color:#FFAAAA;font-weight:600;margin-bottom:6px;">共鳴度 0.3未満</div>
+          <p style="font-size:.7rem;color:#D0E4F4;line-height:1.7;">入社1〜3ヶ月で「なんか違う」感覚が明確化。試用期間中または3ヶ月以内に意思決定が起きる。</p>
+        </div>
+        <div style="background:rgba(240,165,0,.15);border-radius:8px;padding:14px;border-top:3px solid #F0A500;">
+          <div style="font-size:.72rem;color:#F0C050;font-weight:600;margin-bottom:6px;">共鳴度 0.3〜0.5</div>
+          <p style="font-size:.7rem;color:#D0E4F4;line-height:1.7;">頑張れば続く。しかし6〜12ヶ月後に疲弊感が頂点に。年収アップのオファーが来た瞬間に転職が加速する。</p>
+        </div>
+        <div style="background:rgba(82,183,136,.1);border-radius:8px;padding:14px;border-top:3px solid #52B788;">
+          <div style="font-size:.72rem;color:#A8E0C4;font-weight:600;margin-bottom:6px;">共鳴度 0.7以上</div>
+          <p style="font-size:.7rem;color:#D0E4F4;line-height:1.7;">「転職を考えたことがない」状態が続く。年収が多少低くても「ここで働く理由」を自分で語れる。</p>
+        </div>
+      </div>
+    </div>
+    <div class="ibox">
+      <h4>「退職防止策」より「採用設計」の方がROIが高い</h4>
+      <p>多くの企業が<strong>1on1・エンゲージメントサーベイ・給与見直し</strong>で離職を止めようとする。しかし共鳴度0.3のミスマッチは、どんなフォローをしても根本は解決しない。<br>
+      IQAが示す解答はシンプルだ——<strong>最初から共鳴度0.7以上の人を採用する</strong>。それだけで、退職防止にかかるコストの大半が不要になる。<br><br>
+      採用は「出口戦略」ではなく「入口設計」で決まる。</p>
+    </div>
+  </div>
+</div>
+
+<!-- ===== PANE 4: 採用勘をデータへ ===== -->
+<div class="pane" id="p4">
+  <div class="ch" style="background:linear-gradient(135deg,#00A8CC,#007799);">
+    <div class="lbl" style="color:#E6F7FB;">Chapter Ⅴ　RECRUITER DATA</div>
+    <h2>「この人はうちに合う」——<br>15年の採用担当の直感が、<br><span style="color:#F0A500;">IQAと90%一致した。</span></h2>
+    <p style="color:#E6F7FB;">熟練した採用担当者は無意識にIQAを使っていた。その「勘」を数値化すれば、全担当者が同じ精度で採用できる。そしてプラットフォームは、その精度をサービスの核心にできる。</p>
+    <div class="next" style="color:#A8D4E0;">勘の正体が分かったら → <span style="color:#E6F7FB;">次は「Ⅵ AIキャリアアドバイザー」</span></div>
+  </div>
+  <div class="sec">
+    <div class="g2" style="margin-bottom:20px;">
+      <div class="card">
+        <h4>採用担当・橋本さん（勤続15年）の「勘」をIQAで検証</h4>
+        <div style="margin-top:10px;">
+          <div style="background:#F5F7FA;border-radius:8px;padding:14px;margin-bottom:10px;">
+            <div style="font-size:.72rem;color:#1A3A5C;font-weight:600;margin-bottom:8px;">「合う」と予測した候補者 12名</div>
+            <div style="display:flex;align-items:center;gap:8px;margin-bottom:4px;"><div style="font-size:.7rem;color:#6B7A90;width:130px;">IQA共鳴度0.7+一致</div><div style="flex:1;height:8px;background:#EEF3FB;border-radius:4px;overflow:hidden;"><div style="width:92%;height:100%;background:#52B788;"></div></div><div style="font-size:.72rem;font-weight:600;color:#52B788;">11/12名</div></div>
+            <div style="font-size:.66rem;color:#6B7A90;">「採用勘」と「IQA高共鳴」の一致率：92%</div>
+          </div>
+          <div style="background:#F5F7FA;border-radius:8px;padding:14px;">
+            <div style="font-size:.72rem;color:#1A3A5C;font-weight:600;margin-bottom:8px;">「微妙」と予測した候補者 9名</div>
+            <div style="display:flex;align-items:center;gap:8px;margin-bottom:4px;"><div style="font-size:.7rem;color:#6B7A90;width:130px;">IQA共鳴度0.5-一致</div><div style="flex:1;height:8px;background:#EEF3FB;border-radius:4px;overflow:hidden;"><div style="width:89%;height:100%;background:#B02020;"></div></div><div style="font-size:.72rem;font-weight:600;color:#B02020;">8/9名</div></div>
+            <div style="font-size:.66rem;color:#6B7A90;">「微妙予測」と「IQA低共鳴」の一致率：89%</div>
+          </div>
+        </div>
+      </div>
+      <div class="card">
+        <h4>「勘をデータにする」ことでプラットフォームが変わる</h4>
+        <div style="margin-top:10px;display:flex;flex-direction:column;gap:10px;">
+          <div style="background:#E6F7FB;border-radius:8px;padding:12px 14px;border-left:3px solid #00A8CC;">
+            <div style="font-size:.74rem;color:#007A9A;font-weight:600;margin-bottom:3px;">① スカウト精度が劇的に向上</div>
+            <p style="font-size:.71rem;color:#3A4A5C;line-height:1.6;">スキル条件に「カルチャーフィット指数」を追加することで、スカウト返信率・面談通過率が大幅改善。</p>
+          </div>
+          <div style="background:#EAF6EF;border-radius:8px;padding:12px 14px;border-left:3px solid #52B788;">
+            <div style="font-size:.74rem;color:#2E7A50;font-weight:600;margin-bottom:3px;">② 企業への説明責任が果たせる</div>
+            <p style="font-size:.71rem;color:#3A4A5C;line-height:1.6;">「なぜこの候補者を紹介したのか」をIQA共鳴度で説明。「また合わない人を紹介された」クレームが消える。</p>
+          </div>
+          <div style="background:#FFF8E7;border-radius:8px;padding:12px 14px;border-left:3px solid #F0A500;">
+            <div style="font-size:.74rem;color:#8A5A00;font-weight:600;margin-bottom:3px;">③ 成功報酬の正当化が強化される</div>
+            <p style="font-size:.71rem;color:#3A4A5C;line-height:1.6;">定着率データが蓄積されると「1年定着率89%」という事実がサービスの価格優位性を生む。</p>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="ibox">
+      <h4>「採用担当の感覚」はIQAと同じものを見ていた</h4>
+      <p>橋本さんに「なぜ合うと思ったか」を聞くと——「なんとなく話のテンポが合う気がした」「この人の判断基準がうちの社風と似ている」。<br>
+      これはIQA的に言えば、<strong>思考方向が近く・強度が近似している</strong>ことを感覚で捉えていたのだ。<br><br>
+      <strong>IQAは採用担当の「職人技」を、誰でも使えるサービス機能に変える。</strong>これがプラットフォームとしての次の競争優位だ。</p>
+    </div>
+  </div>
+</div>
+
+<!-- ===== PANE 5: AIキャリアアドバイザー ===== -->
+<div class="pane" id="p5">
+  <div class="ch" style="background:linear-gradient(135deg,#1A3A5C,#2a4a7c);">
+    <div class="lbl" style="color:#A8C4E0;">Chapter Ⅵ　AI ADVISOR</div>
+    <h2>橋本さんが退職しても、<br>橋本さんの「採用勘」は<br>プラットフォームに残り続ける。</h2>
+    <p style="color:#A8C4E0;">IQAで採用担当のマッチング思考を数値化し、AIに実装する。24時間・全候補者に対して「カルチャーフィット診断」を自動提供するAIキャリアアドバイザーが誕生する。</p>
+    <div class="next" style="color:#8AAABF;">実装が見えたら → <span style="color:#A8C4E0;">次は「Ⅶ 3年後の姿」</span></div>
+  </div>
+  <div class="sec">
+    <div class="g2" style="margin-bottom:20px;">
+      <div class="card">
+        <h4>AIキャリアアドバイザーが変える「求職者体験」</h4>
+        <div style="margin-top:10px;display:flex;flex-direction:column;gap:8px;">
+          <div style="background:#101820;border-radius:8px;padding:14px;border-top:3px solid #70c0e0;">
+            <div style="font-size:.72rem;color:#70c0e0;font-weight:600;margin-bottom:4px;">登録時：IQAインタビュー（30分）</div>
+            <div style="font-size:.71rem;color:#A8C4E0;line-height:1.7;">対話形式でIQAベクトルを算出。「あなたの思考タイプはXX型。最も活躍できる組織文化はYY型の企業です」と即日提示。履歴書では語れない自己理解が生まれる。</div>
+          </div>
+          <div style="background:#101820;border-radius:8px;padding:14px;border-top:3px solid #F0A500;">
+            <div style="font-size:.72rem;color:#F0A500;font-weight:600;margin-bottom:4px;">スカウト受信時：共鳴度スコアを自動表示</div>
+            <div style="font-size:.71rem;color:#A8C4E0;line-height:1.7;">スカウトメールに「この企業との思考共鳴度：0.82（高い）」が表示される。条件だけでなく「カルチャーフィット」を見て応募判断ができる。</div>
+          </div>
+          <div style="background:#101820;border-radius:8px;padding:14px;border-top:3px solid #52B788;">
+            <div style="font-size:.72rem;color:#52B788;font-weight:600;margin-bottom:4px;">内定後：「思考ギャップレポート」</div>
+            <div style="font-size:.71rem;color:#A8C4E0;line-height:1.7;">「この企業との思考距離はここにあります。入社後に注意すべき点は〇〇です」という事前情報が渡される。ミスマッチを本人が事前に対策できる。</div>
+          </div>
+        </div>
+      </div>
+      <div class="card">
+        <h4>企業側への新しいサービス価値</h4>
+        <div style="margin-top:10px;display:flex;flex-direction:column;gap:8px;">
+          <div style="background:#F5F7FA;border-radius:6px;padding:12px;border-left:3px solid #1A3A5C;">
+            <div style="font-size:.72rem;color:#1A3A5C;font-weight:600;margin-bottom:3px;">採用前：企業IQAの可視化</div>
+            <p style="font-size:.7rem;color:#3A4A5C;line-height:1.6;">「うちの会社の思考文化」を初めてデータで把握。「どんな人が定着するか」の基準が明確になる。</p>
+          </div>
+          <div style="background:#F5F7FA;border-radius:6px;padding:12px;border-left:3px solid #00A8CC;">
+            <div style="font-size:.72rem;color:#007A9A;font-weight:600;margin-bottom:3px;">採用時：カルチャーフィット付き候補者リスト</div>
+            <p style="font-size:.7rem;color:#3A4A5C;line-height:1.6;">スキルマッチングに共鳴度スコアを追加。「この3名はスキルも文化も合います」と提示できる。</p>
+          </div>
+          <div style="background:#F5F7FA;border-radius:6px;padding:12px;border-left:3px solid #F0A500;">
+            <div style="font-size:.72rem;color:#8A5A00;font-weight:600;margin-bottom:3px;">採用後：定着予測と1on1設計支援</div>
+            <p style="font-size:.7rem;color:#3A4A5C;line-height:1.6;">「この人は入社6ヶ月頃に〇〇で摩擦が生じやすい」という予測と、マネジャー向けの対話設計を提供。</p>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="ibox">
+      <h4>プラットフォームとしての収益モデル</h4>
+      <p>IQA機能の追加により、3つの新収益ラインが生まれる：<br>
+      <strong>①IQAアセスメント料金</strong>（求職者：1回5,000〜10,000円 / 企業：5名〜50万円〜）<br>
+      <strong>②定着保証オプション</strong>（成功報酬に「1年定着保証」を追加 → 単価UP）<br>
+      <strong>③IQAデータ分析レポート</strong>（企業向け組織診断サービスとして横展開）<br><br>
+      スキルマッチングは他社も同品質になりつつある。<strong>カルチャーフィット設計</strong>を武器にすることで、価格競争から離脱し、プレミアムポジションを確立できる。</p>
+    </div>
+  </div>
+</div>
+
+<!-- ===== PANE 6: 3年後 ===== -->
+<div class="pane" id="p6">
+  <div class="ch" style="background:linear-gradient(135deg,#2E7A50,#1a5236);">
+    <div class="lbl" style="color:#A8E0C4;">Chapter Ⅶ　FUTURE</div>
+    <h2>3年後のシナプスキャリア——<br>「マッチング会社」から<br>「定着設計会社」へ。</h2>
+    <p style="color:#A8E0C4;">IQAでプラットフォームの構造を変えると、3年後に何が起きるか。これは「差別化戦略」ではなく、業界の「次のスタンダード」を作ることだ。</p>
+    <div class="next" style="color:#70A880;">未来が見えたら → <span style="color:#A8E0C4;">次は「Ⅷ 実行地図」</span></div>
+  </div>
+  <div class="sec">
+    <div style="background:#1A3A5C;border-radius:12px;padding:32px 36px;margin-bottom:20px;">
+      <div style="text-align:center;margin-bottom:24px;">
+        <div style="font-size:.68rem;color:#F0A500;letter-spacing:.2em;margin-bottom:8px;">IQAが描く、3年後の姿</div>
+        <div style="font-size:1.2rem;color:#fff;font-weight:200;">「紹介して終わり」のプラットフォームから、<span style="color:#F0A500;">「定着まで責任を持つ」プラットフォームへ。</span></div>
+      </div>
+      <div class="g3">
+        <div style="background:rgba(255,255,255,.05);border-radius:8px;padding:16px;">
+          <div style="font-size:.7rem;color:#00A8CC;margin-bottom:8px;padding-bottom:6px;border-bottom:1px solid rgba(255,255,255,.1);">求職者体験</div>
+          <p style="font-size:.73rem;color:#D0E4F4;line-height:1.9;">「登録した瞬間に自分の思考タイプが分かり、<strong style="color:#fff;">本当に合う会社だけがスカウトしてくる</strong>」。求職者が「転職活動が苦痛でなくなった」と言い始める。</p>
+        </div>
+        <div style="background:rgba(255,255,255,.05);border-radius:8px;padding:16px;">
+          <div style="font-size:.7rem;color:#52B788;margin-bottom:8px;padding-bottom:6px;border-bottom:1px solid rgba(255,255,255,.1);">企業体験</div>
+          <p style="font-size:.73rem;color:#D0E4F4;line-height:1.9;">「スキルだけでなく思考文化まで確認してから採用できる。<strong style="color:#fff;">早期離職がほぼなくなった</strong>」。成功報酬の費用対効果が証明され、継続率が大幅に向上。</p>
+        </div>
+        <div style="background:rgba(255,255,255,.05);border-radius:8px;padding:16px;">
+          <div style="font-size:.7rem;color:#F0A500;margin-bottom:8px;padding-bottom:6px;border-bottom:1px solid rgba(255,255,255,.1);">プラットフォーム競争</div>
+          <p style="font-size:.73rem;color:#D0E4F4;line-height:1.9;"><strong style="color:#fff;">「IQA定着保証」が業界スタンダード</strong>になりつつある。先行者が蓄積したデータが参入障壁を生む。3年後に始めた会社では追いつけない。</p>
+        </div>
+      </div>
+      <div style="margin-top:20px;padding-top:16px;border-top:1px solid rgba(255,255,255,.1);text-align:center;">
+        <p style="font-size:.86rem;color:#E6F7FB;line-height:2;">「スキルで採用して、カルチャーで失う」——その言葉が業界から消える。</p>
+      </div>
+    </div>
+    <div class="g2">
+      <div class="card">
+        <h4>ビズリーチ・リクルート・マイナビとの差別化</h4>
+        <ul>
+          <li><span class="tag tb">独自</span>スキルマッチに<strong>「思考共鳴度」</strong>を追加した業界唯一のサービス</li>
+          <li><span class="tag tb">独自</span>定着率データが蓄積されるほど精度が上がるネットワーク効果</li>
+          <li><span class="tag tb">独自</span>「企業の思考文化」という新しい採用判断軸を市場に普及できる</li>
+          <li><span class="tag tb">独自</span>IQAデータによる組織診断・研修サービスへの横展開が可能</li>
+        </ul>
+      </div>
+      <div class="card">
+        <h4>求職者・企業双方が得る新しい価値</h4>
+        <ul>
+          <li><span class="tag tg">求職者</span>「なぜここが自分に合うのか」が言語化され、転職の不安が減る</li>
+          <li><span class="tag tg">求職者</span>入社後のミスマッチリスクを事前に認識できる</li>
+          <li><span class="tag tg">企業</span>採用コストの削減と定着率向上が同時に実現する</li>
+          <li><span class="tag tg">企業</span>「どんな思考文化を作りたいか」という経営課題が可視化される</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ===== PANE 7: ロードマップ ===== -->
+<div class="pane" id="p7">
+  <div class="ch" style="background:linear-gradient(135deg,#F0A500,#c07800);">
+    <div class="lbl" style="color:#FFF8E7;">Chapter Ⅷ　ACTION</div>
+    <h2>「知っている」から<br>「動いている」へ。</h2>
+    <p style="color:#FFF8E7;">IQAの最初の検証は「30名の求職者 × 5社の企業」から始められる。3ヶ月で、共鳴度と定着率の相関が数字として見えてくる。</p>
+    <div class="next" style="color:#c0a050;">地図が見えたら → <span style="color:#FFF8E7;">最後は「Ⅸ あなたのサービスでも」。大切な話があります。</span></div>
+  </div>
+  <div class="sec">
+    <div style="display:flex;flex-direction:column;gap:10px;margin-bottom:20px;">
+      <div style="display:grid;grid-template-columns:100px 80px 1fr 100px;gap:0;border-radius:8px;overflow:hidden;border:1px solid #DDE3EC;">
+        <div style="background:#1A3A5C;color:#fff;padding:12px 14px;font-size:.76rem;font-weight:600;display:flex;align-items:center;">Phase 1</div>
+        <div style="background:#EEF3FB;padding:10px 12px;font-size:.72rem;color:#1A3A5C;font-weight:600;display:flex;align-items:center;border-right:1px solid #DDE3EC;">1〜2ヶ月</div>
+        <div style="background:#F5F7FA;padding:10px 14px;font-size:.72rem;color:#2A3A4C;line-height:1.7;">求職者30名・企業5社にIQAインタビュー実施 ／ 求職者IQAベクトル算出 ／ 企業5社の「思考文化重心」を算出 ／ 共鳴度マトリクスの作成と可視化</div>
+        <div style="background:#EEF3FB;padding:10px 12px;font-size:.7rem;color:#1A3A5C;display:flex;align-items:center;border-left:1px solid #DDE3EC;">COMAC主導</div>
+      </div>
+      <div style="display:grid;grid-template-columns:100px 80px 1fr 100px;gap:0;border-radius:8px;overflow:hidden;border:1px solid #DDE3EC;">
+        <div style="background:#00A8CC;color:#fff;padding:12px 14px;font-size:.76rem;font-weight:600;display:flex;align-items:center;">Phase 2</div>
+        <div style="background:#E6F7FB;padding:10px 12px;font-size:.72rem;color:#007A9A;font-weight:600;display:flex;align-items:center;border-right:1px solid #DDE3EC;">3〜4ヶ月</div>
+        <div style="background:#F5F7FA;padding:10px 14px;font-size:.72rem;color:#2A3A4C;line-height:1.7;">共鳴度スコアを活用したスカウト試験運用 ／ 企業採用担当との「IQAインタープリテーション」セッション ／ スカウト返信率・面談通過率・内定率の変化を計測 ／ 求職者フィードバック収集</div>
+        <div style="background:#E6F7FB;padding:10px 12px;font-size:.7rem;color:#007A9A;display:flex;align-items:center;border-left:1px solid #DDE3EC;">共同実施</div>
+      </div>
+      <div style="display:grid;grid-template-columns:100px 80px 1fr 100px;gap:0;border-radius:8px;overflow:hidden;border:1px solid #DDE3EC;">
+        <div style="background:#F0A500;color:#fff;padding:12px 14px;font-size:.76rem;font-weight:600;display:flex;align-items:center;">Phase 3</div>
+        <div style="background:#FFF8E7;padding:10px 12px;font-size:.72rem;color:#8A5A00;font-weight:600;display:flex;align-items:center;border-right:1px solid #DDE3EC;">6ヶ月〜</div>
+        <div style="background:#F5F7FA;padding:10px 14px;font-size:.72rem;color:#2A3A4C;line-height:1.7;">「カルチャーフィット指数」のUI実装 ／ 定着率6ヶ月データを取得し効果を検証 ／ AIキャリアアドバイザー機能の本格稼働 ／ プレスリリースで「IQA採用」を業界に発信</div>
+        <div style="background:#FFF8E7;padding:10px 12px;font-size:.7rem;color:#8A5A00;display:flex;align-items:center;border-left:1px solid #DDE3EC;">自走</div>
+      </div>
+    </div>
+    <div class="ibox">
+      <h4>なぜ今なのか</h4>
+      <p>AIによるスキルマッチングはコモディティ化しつつある。「誰でも同じ候補者リストが作れる時代」が来たとき、差別化できるのは<strong>「カルチャーフィット」という次の次元を持つプラットフォームだけ</strong>だ。<br>
+      IQAデータは「先に集めた者が圧倒的に有利」なネットワーク資産だ。定着データの蓄積が差別化の核心になる。<br>
+      <strong>3年後に「やればよかった」と言わないために、今日始める。</strong></p>
+    </div>
+  </div>
+</div>
+
+<!-- ===== PANE 8: CTA ===== -->
+<div class="pane" id="p8">
+  <div style="background:linear-gradient(160deg,#0d1f38,#1A3A5C,#0d2a20);padding:52px 24px 40px;text-align:center;">
+    <div style="font-size:.65rem;color:#F0A500;letter-spacing:.25em;margin-bottom:14px;">Chapter Ⅸ　YOUR PLATFORM</div>
+    <h2 style="font-size:2rem;font-weight:200;color:#fff;letter-spacing:.08em;line-height:1.5;margin-bottom:18px;">シナプスキャリアは、架空の会社です。<br><span style="color:#F0A500;">でも、この課題はあなたのサービスでは？</span></h2>
+    <p style="font-size:.88rem;color:#A8C4E0;line-height:2;max-width:640px;margin:0 auto 28px;">「スキルは合うのに早期離職が止まらない」「企業からカルチャーが合わないと言われる」「スキルマッチでの差別化が限界に来ている」<br>これを感じているプラットフォームに、IQAは今すぐ使える答えを出す。</p>
+    <div style="display:flex;gap:8px;justify-content:center;flex-wrap:wrap;max-width:760px;margin:0 auto;">
+      <div style="background:rgba(240,165,0,.15);border:1px solid rgba(240,165,0,.3);border-radius:6px;padding:7px 14px;font-size:.68rem;color:#F0D080;">Ⅰ 求職者×企業を同じ地図に</div>
+      <div style="background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.1);border-radius:6px;padding:7px 14px;font-size:.68rem;color:#A8C4E0;">Ⅱ スキルマッチの限界を数値化</div>
+      <div style="background:rgba(46,122,80,.2);border:1px solid rgba(46,122,80,.3);border-radius:6px;padding:7px 14px;font-size:.68rem;color:#80D0A0;">Ⅲ 最速定着の秘密を解明</div>
+      <div style="background:rgba(180,50,50,.2);border:1px solid rgba(180,50,50,.3);border-radius:6px;padding:7px 14px;font-size:.68rem;color:#FFAAAA;">Ⅳ 離職の原因を事前予測</div>
+      <div style="background:rgba(0,168,204,.1);border:1px solid rgba(0,168,204,.2);border-radius:6px;padding:7px 14px;font-size:.68rem;color:#80D0E8;">Ⅴ 採用勘をデータ資産に</div>
+      <div style="background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.1);border-radius:6px;padding:7px 14px;font-size:.68rem;color:#A8C4E0;">Ⅵ AIキャリアアドバイザー実装</div>
+      <div style="background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.1);border-radius:6px;padding:7px 14px;font-size:.68rem;color:#A8C4E0;">Ⅶ 3年後の姿を描いた</div>
+      <div style="background:rgba(240,165,0,.1);border:1px solid rgba(240,165,0,.2);border-radius:6px;padding:7px 14px;font-size:.68rem;color:#F0D080;">Ⅷ 実行地図を渡した</div>
+    </div>
+  </div>
+
+  <div class="sec">
+    <div style="margin-bottom:28px;">
+      <div style="text-align:center;margin-bottom:20px;">
+        <div style="display:inline-block;background:#1A3A5C;color:#00A8CC;font-size:.68rem;letter-spacing:.2em;padding:6px 20px;border-radius:20px;">あなたのサービスには、いくつ当てはまりますか？</div>
+      </div>
+      <div class="g3">
+        <div style="background:#fff;border-radius:10px;border:1px solid #DDE3EC;padding:18px 20px;">
+          <div style="font-size:1.4rem;margin-bottom:8px;">📉</div>
+          <div style="font-size:.82rem;color:#1A3A5C;font-weight:600;margin-bottom:8px;line-height:1.5;">スキルマッチは完璧なのに早期離職が続く</div>
+          <p style="font-size:.74rem;color:#6B7A90;line-height:1.7;">採用した企業から「合わなかった」と言われる。しかし何が合わなかったのか、データで説明できない。</p>
+        </div>
+        <div style="background:#fff;border-radius:10px;border:1px solid #DDE3EC;padding:18px 20px;">
+          <div style="font-size:1.4rem;margin-bottom:8px;">🏆</div>
+          <div style="font-size:.82rem;color:#1A3A5C;font-weight:600;margin-bottom:8px;line-height:1.5;">競合との差別化が「価格か量」しかない</div>
+          <p style="font-size:.74rem;color:#6B7A90;line-height:1.7;">ビズリーチ・リクルートとの競争が激化。「うちにしかない価値」が言語化できていない状態が続いている。</p>
+        </div>
+        <div style="background:#fff;border-radius:10px;border:1px solid #DDE3EC;padding:18px 20px;">
+          <div style="font-size:1.4rem;margin-bottom:8px;">🤖</div>
+          <div style="font-size:.82rem;color:#1A3A5C;font-weight:600;margin-bottom:8px;line-height:1.5;">AIを活用したいが「何に使うか」が見えない</div>
+          <p style="font-size:.74rem;color:#6B7A90;line-height:1.7;">生成AIの活用は検討中だが、スキルマッチングの精度改善以外の用途が見えていない。</p>
+        </div>
+        <div style="background:#fff;border-radius:10px;border:1px solid #DDE3EC;padding:18px 20px;">
+          <div style="font-size:1.4rem;margin-bottom:8px;">💬</div>
+          <div style="font-size:.82rem;color:#1A3A5C;font-weight:600;margin-bottom:8px;line-height:1.5;">「カルチャーフィット」を測りたいが方法がない</div>
+          <p style="font-size:.74rem;color:#6B7A90;line-height:1.7;">面接でのカルチャーフィット評価は属人的で再現性がない。定量化したいが、既存のツールでは不十分。</p>
+        </div>
+        <div style="background:#fff;border-radius:10px;border:1px solid #DDE3EC;padding:18px 20px;">
+          <div style="font-size:1.4rem;margin-bottom:8px;">📊</div>
+          <div style="font-size:.82rem;color:#1A3A5C;font-weight:600;margin-bottom:8px;line-height:1.5;">成功報酬の正当化に定着率データが使えていない</div>
+          <p style="font-size:.74rem;color:#6B7A90;line-height:1.7;">高い成功報酬を正当化するデータが乏しい。「定着率○%」という事実があれば、価格交渉が変わるはずだ。</p>
+        </div>
+        <div style="background:#fff;border-radius:10px;border:1px solid #DDE3EC;padding:18px 20px;">
+          <div style="font-size:1.4rem;margin-bottom:8px;">🔬</div>
+          <div style="font-size:.82rem;color:#1A3A5C;font-weight:600;margin-bottom:8px;line-height:1.5;">「なぜこの人を紹介したか」を説明できない</div>
+          <p style="font-size:.74rem;color:#6B7A90;line-height:1.7;">スカウト選定の根拠が属人的・感覚的。「データに基づいた紹介」と言えるサービスにしたい。</p>
+        </div>
+      </div>
+    </div>
+
+    <div class="cta-box">
+      <h3>3つ以上当てはまったなら、<br><span style="color:#F0A500;">IQAは今すぐ使えます。</span></h3>
+      <p>シナプスキャリアと同じ分析を、あなたのプラットフォームの求職者・企業データで実施できます。<br>まずは求職者30名×企業5社のパイロット検証から。<br>効果検証まで伴走します。まずは責任者との対話（無料・1時間）から始めます。</p>
+      <div style="display:flex;gap:16px;justify-content:center;flex-wrap:wrap;">
+        <div style="background:#F0A500;color:#1A3A5C;font-size:.88rem;font-weight:700;padding:14px 36px;border-radius:6px;letter-spacing:.05em;">共同研究・お問い合わせ</div>
+        <div style="background:transparent;color:#fff;font-size:.88rem;font-weight:500;padding:14px 36px;border-radius:6px;letter-spacing:.05em;border:1px solid rgba(255,255,255,.3);">デモを依頼する</div>
+      </div>
+      <div style="font-size:.72rem;color:#6B8AA8;margin-top:12px;">info@comac.jp ｜ 03-6907-0137 ｜ https://comac.jp</div>
+    </div>
+
+    <div class="quote-grid">
+      <div class="qt" style="border-left:4px solid #1A3A5C;">
+        <div class="qmark">"</div>
+        <p>「面接で感じた違和感が<br>IQAで数字になった。<br>採用を止める根拠ができた」</p>
+        <div class="qsrc">── 採用担当（製造業・年間採用50名）</div>
+      </div>
+      <div class="qt" style="border-left:4px solid #00A8CC;">
+        <div class="qmark">"</div>
+        <p>「入社前に自分の思考タイプが<br>分かって、職場選びの<br>軸が初めてできた」</p>
+        <div class="qsrc">── 転職者（ITエンジニア・35歳）</div>
+      </div>
+      <div class="qt" style="border-left:4px solid #52B788;">
+        <div class="qmark">"</div>
+        <p>「共鳴度0.8以上で採用した人は<br>全員1年後も活躍している。<br>偶然ではないと確信した」</p>
+        <div class="qsrc">── 代表取締役（スタートアップ・社員40名）</div>
+      </div>
+      <div class="qt" style="border-left:4px solid #F0A500;">
+        <div class="qmark">"</div>
+        <p>「早期離職のコストを計算したら<br>年間3,000万円だった。<br>IQAへの投資は明らかだった」</p>
+        <div class="qsrc">── CHRO（上場企業・社員300名）</div>
+      </div>
+    </div>
+
+    <div style="background:#F5F7FA;border-radius:10px;padding:20px 24px;border:1px solid #DDE3EC;text-align:center;">
+      <div style="font-size:.68rem;color:#6B7A90;letter-spacing:.1em;margin-bottom:12px;">COMAC — 株式会社日本コミュニケーションアカデミー</div>
+      <div style="display:flex;gap:24px;justify-content:center;flex-wrap:wrap;font-size:.74rem;color:#3A4A5C;">
+        <span>代表取締役：河野克典</span>
+        <span>東京都豊島区雑司が谷3-7-1-1F</span>
+        <span>03-6907-0137</span>
+        <span>info@comac.jp</span>
+        <span>https://comac.jp</span>
+      </div>
+      <div style="font-size:.68rem;color:#6B7A90;margin-top:10px;">特許技術：エピソードlink®（第7620361号）｜ つながるAI®（第7755836号）｜ IQA（出願中）</div>
+    </div>
+  </div>
+</div>
+
+<div class="footer">© 株式会社日本コミュニケーションアカデミー（COMAC）　エピソードlink® つながるAI®　｜　無断転載禁止</div>
+
+<script>
+var col={"探索型":"#70c0e0","革新型":"#70c070","成長型":"#e0c050","均衡型":"#e08050","安定型":"#b06080","効率型":"#9050c0","構造型":"#5070f0","継承型":"#70b0a0"};
+
+// 企業データ（文化重心）
+var companies=[
+  {n:"テクノベーチャーズ",biz:"ITスタートアップ",d:"探索型",th:20,r:0.78,type:"co",note:"走りながら考える。失敗は学習。"},
+  {n:"ネクサスコンサルティング",biz:"戦略コンサル",d:"構造型",th:320,r:0.80,type:"co",note:"論理・設計・エビデンスで動く組織"},
+  {n:"フロンティア商事",biz:"総合商社",d:"成長型",th:105,r:0.72,type:"co",note:"上昇と挑戦。常に次のステージへ"},
+  {n:"グリーンアース",biz:"環境系NPO法人",d:"均衡型",th:158,r:0.65,type:"co",note:"誰も排除しない。プロセスを大切に"},
+  {n:"ヘリテージ銀行",biz:"地方銀行",d:"継承型",th:338,r:0.76,type:"co",note:"伝統・信頼・丁寧さ。変わらない価値"},
+  {n:"スピードロジ",biz:"物流スタートアップ",d:"効率型",th:250,r:0.70,type:"co",note:"無駄を徹底排除。最速・最短で動く"},
+  {n:"クリエイトラボ",biz:"デザイン事務所",d:"革新型",th:65,r:0.68,type:"co",note:"常に新しいもの。変化が呼吸"},
+  {n:"ソリッドテック",biz:"製造業（老舗）",d:"安定型",th:205,r:0.74,type:"co",note:"品質と安全。現場を守る誠実さ"},
+];
+
+// 求職者データ
+var seekers=[
+  {n:"田中 智子",age:32,job:"シンクタンク研究員",d:"構造型",th:322,r:0.82,type:"js",note:"根拠のない判断が苦手。論理が好き"},
+  {n:"中村 智也",age:38,job:"大手SIer プロマネ",d:"構造型",th:318,r:0.84,type:"js",note:"仕様を固めてから動く。曖昧さが苦手"},
+  {n:"山田 春樹",age:29,job:"Webエンジニア",d:"探索型",th:25,r:0.76,type:"js",note:"知らない技術を触るのが楽しい"},
+  {n:"佐藤 陽子",age:34,job:"マーケター",d:"革新型",th:70,r:0.74,type:"js",note:"新しいことを仕掛けるのが生き甲斐"},
+  {n:"鈴木 健一",age:41,job:"金融アナリスト",d:"効率型",th:248,r:0.80,type:"js",note:"時間とコストの最適化が快感"},
+  {n:"高橋 美穂",age:27,job:"コンサルアソシエイト",d:"成長型",th:110,r:0.68,type:"js",note:"3年後は今より確実に上にいたい"},
+  {n:"渡辺 誠",age:45,job:"地銀 支店長",d:"継承型",th:335,r:0.78,type:"js",note:"地域と共に30年。伝統の重みを知る"},
+  {n:"伊藤 竜也",age:31,job:"スタートアップCTO",d:"探索型",th:18,r:0.82,type:"js",note:"仮説を立てて試す。間違いも歓迎"},
+  {n:"小林 さやか",age:36,job:"NPO職員",d:"均衡型",th:155,r:0.66,type:"js",note:"誰もが居場所を持てる社会を作りたい"},
+  {n:"加藤 大輔",age:28,job:"EC運営担当",d:"革新型",th:62,r:0.64,type:"js",note:"昨日と同じ今日は嫌だ"},
+  {n:"松本 恵",age:39,job:"製造ライン管理",d:"安定型",th:202,r:0.72,type:"js",note:"品質を守る。変えないことの誇り"},
+  {n:"木村 拓也",age:33,job:"PR担当",d:"成長型",th:108,r:0.60,type:"js",note:"露出と影響力を最大化したい"},
+  {n:"清水 奈緒",age:26,job:"新卒2年目・営業",d:"探索型",th:22,r:0.62,type:"js",note:"まだ自分が何者か分からない。それが楽しい"},
+  {n:"藤田 浩",age:48,job:"工場長",d:"継承型",th:342,r:0.80,type:"js",note:"職人の誇りとものづくりの喜び"},
+  {n:"上野 亜希",age:30,job:"UXデザイナー",d:"均衡型",th:160,r:0.70,type:"js",note:"ユーザーと組織の両方に寄り添う"},
+  {n:"森田 一郎",age:43,job:"経営企画",d:"構造型",th:325,r:0.76,type:"js",note:"全体設計と数値管理が得意"},
+  {n:"石川 美奈",age:35,job:"人事マネジャー",d:"均衡型",th:162,r:0.74,type:"js",note:"対話で組織を整える。ハーモニスト"},
+  {n:"早川 誠",age:37,job:"物流センター長",d:"効率型",th:252,r:0.68,type:"js",note:"無駄なプロセスを見ると手を入れずにいられない"},
+  {n:"桜井 健",age:31,job:"データサイエンティスト",d:"探索型",th:15,r:0.78,type:"js",note:"データの中に宝が眠っている"},
+  {n:"中川 由美",age:44,job:"看護師長",d:"安定型",th:208,r:0.76,type:"js",note:"患者の安全と日常を守ることが全て"},
+];
+
+var allNodes=companies.concat(seekers);
+
+// IQA距離計算
+function iqa_dist(a,b){
+  var ra=(a.th-90)*Math.PI/180,rb=(b.th-90)*Math.PI/180;
+  var ax=a.r*Math.cos(ra),ay=a.r*Math.sin(ra);
+  var bx=b.r*Math.cos(rb),by=b.r*Math.sin(rb);
+  return Math.sqrt((ax-bx)*(ax-bx)+(ay-by)*(ay-by));
+}
+
+// 全マッチング計算
+var allMatches=[];
+companies.forEach(function(co){
+  seekers.forEach(function(js){
+    var d=iqa_dist(co,js);
+    allMatches.push({co:co,js:js,dist:d});
+  });
+});
+var maxD=Math.max.apply(null,allMatches.map(function(p){return p.dist;}));
+allMatches.forEach(function(p){p.res=parseFloat((1-p.dist/maxD).toFixed(2));});
+allMatches.sort(function(a,b){return b.res-a.res;});
+
+// Tab & Arc
+function show(i){
+  for(var j=0;j<9;j++){
+    var t=document.getElementById('t'+j),p=document.getElementById('p'+j),ad=document.getElementById('ad'+j);
+    if(t)t.classList.toggle('on',i===j);
+    if(p)p.classList.toggle('on',i===j);
+    if(ad){
+      if(j===i){ad.style.transform='scale(1.25)';ad.style.boxShadow='0 0 10px rgba(0,168,204,.5)';}
+      else{ad.style.transform='scale(1)';ad.style.boxShadow='none';}
+    }
+  }
+}
+
+// Canvas
+var cv=document.getElementById('cv');
+var ctx=cv.getContext('2d');
+var CX=250,CY=250,MR=200;
+function toXY(th,r){var rad=(th-90)*Math.PI/180;return[CX+r*MR*Math.cos(rad),CY+r*MR*Math.sin(rad)];}
+(function(){
+  ctx.clearRect(0,0,500,500);
+  [.25,.5,.75,1].forEach(function(r){
+    ctx.beginPath();ctx.arc(CX,CY,r*MR,0,Math.PI*2);
+    ctx.strokeStyle=r===1?'rgba(0,168,204,.35)':'rgba(0,168,204,.12)';ctx.lineWidth=r===1?1.2:.8;ctx.stroke();
+  });
+  var dirs=["探索型","革新型","成長型","均衡型","安定型","効率型","構造型","継承型"];
+  var angs=[22.5,67.5,112.5,157.5,202.5,247.5,292.5,337.5];
+  dirs.forEach(function(d,i){
+    var rad=(angs[i]-90)*Math.PI/180;
+    ctx.beginPath();ctx.moveTo(CX,CY);ctx.lineTo(CX+(MR+4)*Math.cos(rad),CY+(MR+4)*Math.sin(rad));
+    ctx.strokeStyle='rgba(0,168,204,.2)';ctx.lineWidth=.8;ctx.stroke();
+    var lx=CX+(MR+22)*Math.cos(rad),ly=CY+(MR+22)*Math.sin(rad);
+    ctx.fillStyle=col[d];ctx.font='bold 10px Helvetica Neue';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(d,lx,ly);
+  });
+
+  // 高共鳴ペアに線を引く
+  allMatches.slice(0,6).forEach(function(p){
+    var cxy=toXY(p.co.th,p.co.r),jxy=toXY(p.js.th,p.js.r);
+    ctx.beginPath();ctx.moveTo(cxy[0],cxy[1]);ctx.lineTo(jxy[0],jxy[1]);
+    ctx.strokeStyle='rgba(240,165,0,.20)';ctx.lineWidth=1.5;ctx.setLineDash([3,4]);ctx.stroke();ctx.setLineDash([]);
+  });
+
+  // 企業（四角）
+  companies.forEach(function(e){
+    var xy=toXY(e.th,e.r),x=xy[0],y=xy[1],sz=7+e.r*5;
+    ctx.fillStyle='rgba(26,92,58,.85)';ctx.strokeStyle='#1A5C3A';ctx.lineWidth=2;
+    ctx.beginPath();ctx.rect(x-sz/2,y-sz/2,sz,sz);ctx.fill();ctx.stroke();
+    e._x=x;e._y=y;e._sz=sz;
+  });
+
+  // 求職者（円）
+  seekers.forEach(function(e){
+    var xy=toXY(e.th,e.r),x=xy[0],y=xy[1],sz=4+e.r*7;
+    ctx.beginPath();ctx.arc(x,y,sz,0,Math.PI*2);
+    ctx.fillStyle='rgba(42,90,156,.65)';ctx.strokeStyle='#2A5A9C';ctx.lineWidth=1.5;
+    ctx.fill();ctx.stroke();
+    e._x=x;e._y=y;e._sz=sz;
+  });
+})();
+
+cv.addEventListener('mousemove',function(ev){
+  var rect=cv.getBoundingClientRect(),mx=ev.clientX-rect.left,my=ev.clientY-rect.top;
+  var tip=document.getElementById('tip'),hit=null;
+  allNodes.forEach(function(e){var dx=e._x-mx,dy=e._y-my;if(Math.sqrt(dx*dx+dy*dy)<(e._sz||6)+5)hit=e;});
+  if(hit){
+    var typeLabel=hit.type==='co'?'<span style="color:#80D0A0">企業</span>':'<span style="color:#80A8E0">求職者</span>';
+    var bestMatch=hit.type==='co'
+      ? allMatches.filter(function(p){return p.co===hit;}).sort(function(a,b){return b.res-a.res;})[0]
+      : allMatches.filter(function(p){return p.js===hit;}).sort(function(a,b){return b.res-a.res;})[0];
+    var matchName=hit.type==='co'?bestMatch.js.n:bestMatch.co.n;
+    tip.innerHTML='<strong style="color:#c0c0ff">'+hit.n+'</strong><br>'+hit.biz+'<br>'+typeLabel+' · <span style="color:'+col[hit.d]+'">'+hit.d+'</span> ('+hit.r+')<br>共鳴TOP候補: <strong style="color:#F0A500">'+matchName+'</strong> ('+bestMatch.res+')';
+    tip.style.left=(ev.clientX+16)+'px';tip.style.top=(ev.clientY-10)+'px';tip.style.opacity=1;
+  }else{tip.style.opacity=0;}
+});
+cv.addEventListener('mouseleave',function(){document.getElementById('tip').style.opacity=0;});
+
+// PANE2: Best matches
+var bm=document.getElementById('bestmatches');
+allMatches.slice(0,5).forEach(function(p,i){
+  var c=p.res>=0.85?'#52B788':p.res>=0.75?'#F0A500':'#6B7A90';
+  bm.innerHTML+='<div class="match-row" style="border-left:3px solid '+c+';">'
+    +'<div style="font-size:.66rem;color:#6B8AA8;width:20px;">'+(i+1)+'</div>'
+    +'<div class="match-co">'+p.co.n+'<span style="font-weight:400;color:#6B8AA8;font-size:.64rem;"> (<span style="color:'+col[p.co.d]+'">'+p.co.d+'</span>)</span></div>'
+    +'<div class="match-arrow">⇆</div>'
+    +'<div class="match-js">'+p.js.n+'<span style="font-weight:400;color:#6B8AA8;font-size:.64rem;"> ('+p.js.age+'・<span style="color:'+col[p.js.d]+'">'+p.js.d+'</span>)</span></div>'
+    +'<div class="match-score" style="color:'+c+'">'+p.res+'</div>'
+    +'</div>';
+});
+
+// PANE3: Worst matches
+var wm=document.getElementById('worstmatches');
+allMatches.slice(-4).reverse().forEach(function(p){
+  wm.innerHTML+='<div style="background:#FDF0EE;border-radius:6px;padding:10px 12px;margin-bottom:6px;">'
+    +'<div style="display:flex;align-items:center;gap:8px;margin-bottom:4px;">'
+    +'<span style="font-size:.76rem;color:#1A5C3A;font-weight:600;">'+p.co.n+'</span>'
+    +'<span style="font-size:.7rem;color:#3A4A5C;">（'+p.co.d+'文化）</span>'
+    +'<span style="color:#B02020;font-size:.8rem;margin:0 4px;">✕</span>'
+    +'<span style="font-size:.76rem;color:#2A5A9C;font-weight:600;">'+p.js.n+'</span>'
+    +'<span style="font-size:.7rem;color:#3A4A5C;">（'+p.js.d+'）</span>'
+    +'<span style="font-size:.82rem;font-weight:700;color:#B02020;margin-left:auto;">'+p.res+'</span>'
+    +'</div>'
+    +'<div style="font-size:.67rem;color:#8A3030;">入社前にIQAを使っていれば、このマッチングは推奨されなかった</div>'
+    +'</div>';
+});
+</script>
+</body>
+</html>
